@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 from .jobs import digest
-from .transport import KEY, ROOT, STATE, Worker, ps, run
+from .transport import INSTALLED, KEY, ROOT, STATE, Worker, ps, run
 
 
 def yes(question):
@@ -75,7 +75,7 @@ def pin(host):
 
 def pair_host(host):
     worker = Worker(host)
-    STATE.mkdir(exist_ok=True)
+    STATE.mkdir(parents=True, exist_ok=True)
     pin(host)
     KEY.parent.mkdir(exist_ok=True)
     if not KEY.exists():
@@ -152,11 +152,13 @@ Rename-Item -LiteralPath '{temp}' -NewName 'ffmpeg.exe'
 
 
 def register():
-    binary = (
-        [sys.executable]
-        if getattr(sys, "frozen", False)
-        else [sys.executable, str(ROOT / "renderlink.py")]
-    )
+    if getattr(sys, "frozen", False):
+        binary = [sys.executable]
+    elif INSTALLED:
+        found = shutil.which("renderlink")
+        binary = [found] if found else [sys.executable, "-m", "renderlink"]
+    else:
+        binary = [sys.executable, str(ROOT / "renderlink.py")]
     for client, args in {
         "codex": ["mcp", "add", "renderlink", "--"],
         "claude": ["mcp", "add", "--scope", "user", "renderlink", "--"],

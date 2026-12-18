@@ -224,7 +224,7 @@ def execute(worker, item):
         finally:
             part.unlink(missing_ok=True)
 
-    STATE.mkdir(exist_ok=True)
+    STATE.mkdir(parents=True, exist_ok=True)
     record_path(job).write_text(json.dumps(spec), encoding="utf8")
     try:
         worker.shell(paths(job) + "New-Item -ItemType Directory -Path $d | Out-Null")

@@ -4,6 +4,7 @@ import base64
 import ctypes
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from contextlib import contextmanager
 
 from .transport import ssh_environment
@@ -55,7 +56,7 @@ def awake(worker=None):
             with ThreadPoolExecutor(max_workers=1) as pool:
                 try:
                     line = pool.submit(connection.stdout.readline).result(25)
-                except TimeoutError:
+                except FutureTimeout:
                     connection.kill()
                     raise RuntimeError("Worker power request timed out")
             if line.strip() != b"awake":

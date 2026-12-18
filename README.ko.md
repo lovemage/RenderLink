@@ -1,36 +1,105 @@
-![RenderLink](docs/assets/renderlink.png)
+<p align="center">
+  <img src="docs/assets/renderlink.png" alt="RenderLink: Windows PC와 휴대용 게이밍 PC가 LAN으로 영상 인코딩을 나눠 처리">
+</p>
 
-[English](README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+<h3 align="center">놀고 있는 휴대용 PC나 남는 PC에 영상 인코딩을 맡기세요.</h3>
 
-# RenderLink
+<p align="center">
+  <a href="https://github.com/lovemage/RenderLink/actions/workflows/tests.yml"><img src="https://github.com/lovemage/RenderLink/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/lovemage/RenderLink/releases/latest"><img src="https://img.shields.io/github/v/release/lovemage/RenderLink?color=ffa568" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4?logo=windows&logoColor=white" alt="Windows x64">
+  <img src="https://img.shields.io/badge/MCP-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI-6E56CF" alt="MCP: Claude Code, Codex, Gemini CLI">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+</p>
 
-Windows PC와 휴대용 PC에 여러 영상의 인코딩 작업을 나눠 맡길 수 있습니다. RenderLink가 각 기기에서 FFmpeg 인코더를 시험한 뒤 파일 단위로 배정합니다. 완성된 MP4는 SSH로 가져와 검증합니다. 메인 PC 한 대로도 사용할 수 있습니다.
+<p align="center">
+  <b>CPU만 쓸 때보다 1.9배 빠름</b> · <b>작업 전체를 휴대용 PC에 맡기고 메인 PC는 자유롭게</b> · <b>AI 어시스턴트에게 한 문장이면 끝</b>
+</p>
 
-**[⬇ Windows x64 다운로드](https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip)** · [설치 안내](https://lovemage.github.io/RenderLink/#ko) · [SHA-256](https://github.com/lovemage/RenderLink/releases/latest) · [MIT](LICENSE)
+<p align="center">
+  언어: <a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <b>한국어</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip"><b>⬇ Windows x64 다운로드</b></a> ·
+  <a href="#빠른-시작">빠른 시작</a> · <a href="#벤치마크">벤치마크</a> · <a href="#작동-방식">작동 방식</a> ·
+  <a href="#ai-어시스턴트에서-사용하기">AI 어시스턴트</a> · <a href="#자주-묻는-질문">FAQ</a>
+</p>
+
+---
+
+PC 한 대로 여러 영상을 변환하면 한 편씩 차례를 기다려야 합니다. 그동안 옆에 있는 ROG Ally, 오래된 노트북, 두 번째 데스크톱의 하드웨어 인코더는 놀고 있습니다. RenderLink는 두 기기에서 FFmpeg 인코더를 직접 시험하고, SSH로 파일 단위 작업을 나눠 동시에 인코딩한 뒤, 모든 MP4를 검증하고 나서 폴더에 넣습니다. 클라우드 업로드도 계정도 필요 없고, 메인 PC 한 대로도 사용할 수 있습니다.
 
 > AI에게 이렇게 요청해 보세요. “RenderLink로 A.mov와 B.mp4의 작업 배분을 확인해 줘. 휴대용 PC가 연결돼 있으면 두 기기로 나눠 변환하고 검증 결과를 알려 줘.”
 
-![영상별 작업 배분](docs/assets/routing.svg)
+## 여기서 시작하세요
 
-## 처음 설정하기
+| 가진 장비 | 바로 가기 |
+|---|---|
+| **Windows PC 한 대** | [빠른 시작](#빠른-시작)의 1단계와 5단계만. `--target local`은 SSH 없이 QSV, AMF, NVENC를 고릅니다. |
+| **PC와 Windows 휴대용 PC 또는 남는 PC** | [빠른 시작](#빠른-시작): 한 번 페어링하면 이후 모든 작업에 두 대를 함께 씁니다. |
+| **Claude Code, Codex, Gemini CLI** | [AI 어시스턴트에서 사용하기](#ai-어시스턴트에서-사용하기). |
+| **ZIP 대신 uv로 설치** | [uv로 설치](#uv로-설치). |
+| **먼저 결과를 보고 싶다면** | [벤치마크](#벤치마크). |
 
-신뢰할 수 있는 LAN에 Windows x64 기기를 연결하세요. 메인 PC에는 OpenSSH 클라이언트와 PATH에 등록된 FFmpeg, ffprobe가 필요합니다. 마법사에서 WinGet으로 FFmpeg를 설치할 수 있습니다. Python과 MCP를 포함한 ZIP은 서명되지 않았습니다. SHA-256을 확인하고 두 기기에서 파일을 모두 풀어 주세요.
+## 빠른 시작
 
-1. 메인 PC에서 `renderlink.exe`를 두 번 클릭하고 **1**을 선택합니다. LAN IPv4를 확인하고 원하면 PATH에 추가합니다. 페어링 질문이 나오면 창을 그대로 두세요.
-2. 휴대용 PC에서 `renderlink.exe`를 관리자 권한으로 실행하고 **2**를 선택합니다. 메인 PC IP를 입력하고 전용 표준 사용자 암호를 두 번 입력합니다. 마법사가 OpenSSH Server를 설치하고 자동 시작과 접속 IP 제한 방화벽 규칙을 설정합니다. 지문이 표시된 창을 열어 두세요.
-3. 메인 PC로 돌아와 페어링을 선택하고 휴대용 PC IPv4를 입력합니다. **SHA-256 지문 전체**가 일치하는지 확인하세요. SSH 창에 새 RenderLink 암호를 입력하고 독립 실행형 FFmpeg 복사를 승인합니다. 휴대용 PC는 원래 계정으로 계속 사용하세요.
-4. AI 클라이언트를 등록하고 다시 시작합니다. 나중에 **3**을 선택해도 됩니다. PATH를 변경한 뒤에는 로그아웃했다가 다시 로그인하거나 압축을 푼 폴더에서 `.\renderlink.exe`를 실행하세요.
+두 기기 모두 Windows x64이며 신뢰할 수 있는 LAN에 연결합니다. 메인 PC에는 OpenSSH 클라이언트와 PATH에 등록된 FFmpeg, ffprobe가 필요합니다(마법사에서 WinGet으로 FFmpeg를 설치할 수 있습니다).
+
+**1 · 다운로드.** [ZIP](https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip)을 받고 [SHA-256](https://github.com/lovemage/RenderLink/releases/latest)을 확인한 뒤 두 기기에서 모두 압축을 풉니다. 서명되지 않은 ZIP이며 Python과 MCP가 포함되어 있습니다.
+
+**2 · 메인 PC.** `renderlink.exe`를 두 번 클릭하고 **1**을 선택합니다. LAN IPv4를 확인하고 원하면 PATH에 추가합니다. 페어링 질문이 나오면 창을 그대로 두세요.
+
+**3 · 휴대용 PC.** `renderlink.exe`를 관리자 권한으로 실행하고 **2**를 선택합니다. 메인 PC IP를 입력하고 전용 표준 사용자 암호를 두 번 입력합니다. 마법사가 OpenSSH Server를 설치하고, 자동 시작과 메인 PC에서만 접속할 수 있는 방화벽 규칙을 설정합니다. 지문이 표시된 창을 열어 두세요.
+
+**4 · 페어링.** 메인 PC로 돌아와 페어링을 승인하고 휴대용 PC IPv4를 입력한 뒤 **SHA-256 지문 전체**를 비교합니다. SSH 프롬프트에 새 RenderLink 암호를 입력하고 독립 실행형 FFmpeg 복사를 승인합니다. 휴대용 PC는 원래 계정으로 계속 사용하세요. 이어서 등록할 AI 클라이언트를 고릅니다. 나중에 **3**을 선택해도 됩니다.
+
+**5 · 인코딩.**
 
 ```powershell
-renderlink doctor
-renderlink smoke --target worker --out check
-renderlink plan A.mov B.mp4 --out exports
-renderlink render A.mov B.mp4 --out exports
+renderlink doctor                                   # 기기별 사용 가능한 인코더 확인
+renderlink smoke --target worker --out check        # 소리가 있는 10초 테스트 영상
+renderlink plan   A.mov B.mp4 --out exports         # 배분 미리보기, 원본은 보내지 않음
+renderlink render A.mov B.mp4 --out exports         # 인코딩, 회수, 검증
 ```
 
-예시 파일명을 실제 영상 경로로 바꾸세요. `plan`은 원본을 보내지 않고 배분만 보여 줍니다. `smoke`는 소리가 있는 10초 테스트 영상을 만듭니다. 기존 파일을 덮어쓰지 않으므로 서로 다른 이름과 빈 출력 폴더를 사용하세요.
+예시 파일명을 실제 영상 경로로 바꾸세요. 빈 출력 폴더나 서로 다른 파일명을 사용하세요. 기존 파일은 덮어쓰지 않습니다. PATH를 변경한 뒤에는 로그아웃했다가 다시 로그인하거나 압축을 푼 폴더에서 `.\renderlink.exe`를 실행하세요.
 
-## 인코더 선택
+## 벤치마크
+
+60초 1080p60 영상 4편(각 290 MB, 40 Mb/s H.264+AAC)을 H.264 8 Mb/s로 변환했습니다. LAN 전송, SHA-256 대조, 전체 디코딩 검증을 **포함한** 작업 전체의 실제 소요 시간입니다.
+
+| 실행 위치 | `--target` | 소요 시간 | CPU만 사용 대비 |
+|---|---|---:|---:|
+| 메인 PC CPU (Core Ultra X7 358H, libx264) | `cpu` | 151초 | 1.0× |
+| 휴대용 PC만 (ROG Xbox Ally X, Radeon 890M AMF) | `worker` | 141초 | 1.1× |
+| 메인 PC GPU (Intel Arc B390 QSV) | `local` | 88초 | 1.7× |
+| **두 대 자동 분배** (QSV+AMF) | `auto` | **80초** | **1.9×** |
+
+결과가 의미하는 것:
+
+- 메인 PC에 하드웨어 인코더가 없다면 휴대용 PC를 더하면 작업 시간이 거의 절반으로 줄어듭니다.
+- 휴대용 PC 한 대만으로도 메인 PC의 CPU보다 빠르므로, `--target worker`로 맡겨 두면 그동안 메인 PC로 편집이나 게임을 할 수 있습니다.
+- 메인 PC에 이미 빠른 GPU가 있다면 휴대용 PC가 더해 주는 몫은 약 10%입니다. 영상 한 편의 순수 QSV 인코딩은 9.2초이고 나머지 시간은 대부분 검증에 쓰이므로, 다음으로 빠르게 만들 부분은 검증입니다.
+
+가정용 장비 한 세트에서 합성 테스트 영상으로 측정한 결과입니다. 실제 속도는 원본 코덱, 네트워크, 전원 설정에 따라 달라집니다. 같은 명령을 직접 가진 영상으로 실행해 비교해 보세요. 자세한 내용은 [테스트 기록](docs/validation.md)을 참고하세요.
+
+## 작동 방식
+
+![영상별 작업 배분](docs/assets/routing.svg)
+
+| 단계 | 하는 일 |
+|---|---|
+| **탐지** | 기기마다 QSV, AMF, NVENC, libx264로 테스트 프레임 5장을 실제로 인코딩하고, 작동한 인코더만 사용합니다. 사용 가능한 RAM도 측정합니다. |
+| **배분** | 하드웨어 우선, 조건이 같으면 메인 PC 우선이며 여러 파일을 사용 가능한 기기에 번갈아 배정합니다. 오프라인이거나 RAM이 2 GiB 미만인 기기는 제외합니다. |
+| **전송** | 파일 전체를 SSH로 페어링된 워커에 보냅니다. 호스트 키는 Ed25519로 고정되고, 로그인 키는 메인 PC 주소에서만 쓸 수 있습니다. |
+| **인코딩** | 기기마다 큐 하나씩 동시에 실행합니다. 영상 한 편은 기기 한 대가 처리합니다. |
+| **검증** | 돌아온 MP4가 SHA-256과 일치하고, H.264 영상과 예상한 오디오·길이를 갖추고, 끝까지 디코딩되는지 확인합니다. |
+| **정리** | 메인 PC 쪽 파일 검증이 끝난 뒤에야 워커의 파일을 삭제합니다. |
+
+**클라우드 없음, 덮어쓰기 없음, 관리자 계정 공유 없음. 내 파일이 검증되기 전에는 워커의 파일을 지우지 않습니다.**
+
+### 인코더 선택
 
 | `--target` | 영상별 작업 배분 |
 |---|---|
@@ -40,19 +109,50 @@ renderlink render A.mov B.mp4 --out exports
 | `gpu` | 메인 PC의 QSV, AMF, NVENC 순서로 선택합니다. |
 | `worker` | 페어링한 휴대용 PC만 사용합니다. 연결할 수 없으면 실패합니다. |
 
-두 기기는 서로 다른 영상을 동시에 처리합니다. 영상 한 편은 기기 한 대가 담당하며 RAM도 따로 사용합니다. 신뢰하는 SDR MP4, MOV, MKV, WebM을 입력하면 8비트 H.264, 목표 8 Mb/s로 출력합니다. 오디오가 있으면 첫 트랙을 AAC로 변환합니다. 편집 프로젝트 렌더링, 자막 및 HDR 보존은 지원하지 않습니다.
+신뢰하는 SDR MP4, MOV, MKV, WebM을 입력하면 8비트 H.264, 목표 8 Mb/s로 출력합니다. 오디오가 있으면 첫 트랙을 AAC로 변환합니다.
 
-## Codex · Gemini CLI · Claude Code
+## AI 어시스턴트에서 사용하기
 
-**3**을 선택하면 설치된 클라이언트에 로컬 stdio MCP 서버를 등록합니다. 수동으로 설정할 때는 해당 클라이언트의 명령만 실행하세요. 필요하면 실행 파일의 절대 경로를 지정하세요.
+**3**을 선택하면 찾은 클라이언트에 로컬 stdio MCP 서버를 등록합니다. 직접 등록하려면:
 
 ```powershell
+claude mcp add --scope user renderlink -- renderlink mcp
 codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
-claude mcp add --scope user renderlink -- renderlink mcp
 ```
 
-`renderlink_doctor`, `renderlink_plan`, `renderlink_render`를 사용할 수 있습니다. 뒤의 두 도구는 절대 경로 목록 `inputs`, `output_dir`, `target`을 받습니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있습니다. 외부로 보낼 수 없는 영상은 `local`을 선택하세요.
+`renderlink`가 PATH에 없으면 실행 파일의 절대 경로를 지정하세요. `renderlink_doctor`, `renderlink_plan`, `renderlink_render`를 사용할 수 있습니다. 뒤의 두 도구는 절대 경로 목록 `inputs`, `output_dir`, `target`을 받습니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있으므로, 외부로 보낼 수 없는 영상은 `local`을 선택하세요. [Codex skill](skills/renderlink/SKILL.md)도 함께 제공합니다.
+
+## uv로 설치
+
+ZIP을 내려받지 않으려면 [uv](https://docs.astral.sh/uv/)를 설치한 뒤 아래 명령을 실행하세요. `renderlink`가 PATH에 추가되며 Python과 MCP가 포함됩니다. 페어링 정보는 `%USERPROFILE%\.renderlink`에 저장됩니다. 휴대용 PC에서는 관리자 권한으로 `renderlink setup`을 실행하고 **2**를 선택하세요.
+
+```powershell
+uv tool install git+https://github.com/lovemage/RenderLink
+renderlink setup
+```
+
+설치하지 않고 MCP 서버만 등록할 수도 있습니다:
+
+```powershell
+claude mcp add --scope user renderlink -- uvx --from git+https://github.com/lovemage/RenderLink renderlink mcp
+```
+
+소스에서 실행하려면 `renderlink`를 `python renderlink.py`(Python 3.10 이상)로 바꾸고 MCP용 `requirements-mcp.txt`를 설치하세요.
+
+## 지원 하드웨어
+
+| 하드웨어 | 인코더 | 상태 |
+|---|---|---|
+| Intel Arc B390 (Core Ultra X7 358H) | `h264_qsv` | 테스트 완료 |
+| ROG Xbox Ally X (Radeon 890M) | `h264_amf` | 테스트 완료 |
+| 모든 x64 CPU | `libx264` | 테스트 완료 |
+| NVIDIA GeForce / RTX | `h264_nvenc` | 탐지만 확인, 실기 미검증 |
+| 다른 Windows 10/11 x64 PC(워커) | 위 인코더 중 하나 | 작동할 것으로 예상, 제보 환영 |
+| Windows를 설치한 Steam Deck | `h264_amf` | 미검증 |
+| SteamOS, Linux, macOS | | 지원하지 않음 |
+
+다른 기기에서 써 보셨나요? `renderlink doctor` 출력을 첨부해 [issue](https://github.com/lovemage/RenderLink/issues)를 열어 주시면 이 표에 추가하겠습니다.
 
 ## 절전 모드와 전송 재시도
 
@@ -63,6 +163,9 @@ claude mcp add --scope user renderlink -- renderlink mcp
 <a id="manual"></a>
 
 ## SSH 수동 설정
+
+<details>
+<summary>2번 대신 휴대용 PC를 직접 설정하기</summary>
 
 새로 설치하는 휴대용 PC에서 관리자 PowerShell로 실행하고 메인 PC IPv4를 입력하세요. 기존 SSH 계정이나 방화벽 규칙이 있다면 [가이드](docs/guide.md)를 먼저 읽으세요.
 
@@ -88,10 +191,39 @@ renderlink pair $worker
 renderlink doctor
 ```
 
-소스에서 실행하려면 Python 3.10 이상에서 `renderlink`를 `python renderlink.py`로 바꾸고 MCP용 `requirements-mcp.txt`를 설치하세요. SSH에는 Windows Hello PIN과 별개인 전용 계정 암호가 필요합니다.
+SSH에는 Windows Hello PIN과 별개인 전용 계정 암호가 필요합니다.
 
-## 실제 테스트
+</details>
 
-Intel Arc B390 QSV, CPU libx264, ROG Xbox Ally X의 Radeon 890M AMF를 검증했습니다. 휴대용 PC에서 1080p30 테스트 영상 10초 분량을 인코딩하는 데 1.81초가 걸렸습니다. 전송 및 검증 시간은 제외했습니다. Steam Deck은 아직 테스트하지 않았고 SteamOS는 지원하지 않습니다.
+## 자주 묻는 질문
 
-[Setup & troubleshooting](docs/guide.md) · [Test log](docs/validation.md) · [Codex skill](skills/renderlink/SKILL.md) · [Build](docs/build.md) · [Issues](https://github.com/lovemage/RenderLink/issues)
+**영상이 내 네트워크 밖으로 나가나요?**
+아니요. LAN 안에서 SSH로, 페어링한 워커에게만 전송됩니다. `--target local`, `cpu`, `gpu`는 SSH 연결을 전혀 하지 않습니다.
+
+**긴 영상 한 편을 여러 기기로 나눠 처리할 수 있나요?**
+아니요. 영상 한 편은 기기 한 대가 처리합니다. 두 번째 기기는 여러 파일을 처리할 때 도움이 됩니다.
+
+**메인 PC에 이미 빠른 GPU가 있는데 쓸 만한가요?**
+큐가 하나 더 생기거나(위 벤치마크에서 약 10%), `--target worker`로 작업 전체를 맡겨 메인 PC를 비워 둘 수 있습니다.
+
+**어떤 형식과 설정을 지원하나요?**
+입력: SDR MP4, MOV, MKV, WebM. 출력: H.264 8 Mb/s+AAC. HDR, 자막, HEVC/AV1, 비트레이트 지정은 아직 지원하지 않습니다.
+
+**파일을 덮어쓰나요?**
+절대 덮어쓰지 않습니다. 출력 이름이 이미 있으면 거부하며 원본도 수정하지 않습니다.
+
+**ZIP이 서명되지 않았는데 안전한가요?**
+릴리스 페이지의 SHA-256을 확인하거나, [uv](#uv로-설치)로 소스에서 설치해 먼저 코드를 읽어 보세요. 전체 약 1,000줄입니다.
+
+**휴대용 PC는 내 계정으로 계속 써도 되나요?**
+네. 인코딩은 SSH를 통해 별도의 표준 계정 `RenderLink`로 실행되므로 평소 계정으로 계속 게임을 하면 됩니다.
+
+## 기여하기
+
+버그 제보, 하드웨어 테스트 결과, 풀 리퀘스트는 [Issues](https://github.com/lovemage/RenderLink/issues)에서 환영합니다. [설정 및 문제 해결 가이드](docs/guide.md)와 [빌드 안내](docs/build.md)를 참고하세요. 테스트는 `python -m unittest discover -s tests -v`로 실행합니다.
+
+⭐ RenderLink가 인코딩 시간을 줄여 줬다면 스타를 눌러 주세요. 더 많은 사람이 찾을 수 있습니다.
+
+## 라이선스
+
+[MIT](LICENSE)

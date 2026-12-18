@@ -10,12 +10,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = (
-    Path(sys.executable).parent
-    if getattr(sys, "frozen", False)
-    else Path(__file__).resolve().parents[2]
-)
-STATE = ROOT / ".renderlink"
+FROZEN = getattr(sys, "frozen", False)
+CHECKOUT = Path(__file__).resolve().parents[2]
+# A pip, uv tool or uvx install keeps pairing state outside its replaceable environment.
+INSTALLED = not FROZEN and not (CHECKOUT / "renderlink.py").is_file()
+ROOT = Path(sys.executable).parent if FROZEN else CHECKOUT
+STATE = Path.home() / ".renderlink" if INSTALLED else ROOT / ".renderlink"
 KEY = Path.home() / ".ssh" / "renderlink_ed25519"
 
 

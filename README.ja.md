@@ -1,36 +1,105 @@
-![RenderLink](docs/assets/renderlink.png)
+<p align="center">
+  <img src="docs/assets/renderlink.png" alt="RenderLink：Windows PC と携帯型ゲーミング PC が LAN で動画のエンコードを分担">
+</p>
 
-[English](README.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+<h3 align="center">使っていない携帯型 PC や予備の PC に、動画のエンコードを任せましょう。</h3>
 
-# RenderLink
+<p align="center">
+  <a href="https://github.com/lovemage/RenderLink/actions/workflows/tests.yml"><img src="https://github.com/lovemage/RenderLink/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/lovemage/RenderLink/releases/latest"><img src="https://img.shields.io/github/v/release/lovemage/RenderLink?color=ffa568" alt="Release"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4?logo=windows&logoColor=white" alt="Windows x64">
+  <img src="https://img.shields.io/badge/MCP-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Gemini%20CLI-6E56CF" alt="MCP：Claude Code、Codex、Gemini CLI">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+</p>
 
-Windows PC と携帯型 PC で複数の動画を分担して変換します。RenderLink が両方の FFmpeg エンコーダーを試し、ファイル単位で割り当て、SSH で回収した MP4 を検証します。メイン PC だけでも使えます。
+<p align="center">
+  <b>CPU だけの場合より 1.9 倍速い</b> · <b>まとめて携帯型 PC に任せれば、メイン PC は空いたまま</b> · <b>AI アシスタントに一言頼むだけ</b>
+</p>
 
-**[⬇ Windows x64 版をダウンロード](https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip)** · [セットアップ](https://lovemage.github.io/RenderLink/#ja) · [SHA-256](https://github.com/lovemage/RenderLink/releases/latest) · [MIT](LICENSE)
+<p align="center">
+  言語：<a href="README.md">English</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>日本語</b> · <a href="README.ko.md">한국어</a>
+</p>
 
-> AI への依頼例「RenderLink で A.mov と B.mp4 の割り当てを確認して。携帯型 PC が使えれば分担して変換し、検証結果を教えてください。」
+<p align="center">
+  <a href="https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip"><b>⬇ Windows x64 版をダウンロード</b></a> ·
+  <a href="#クイックスタート">クイックスタート</a> · <a href="#ベンチマーク">ベンチマーク</a> · <a href="#仕組み">仕組み</a> ·
+  <a href="#ai-アシスタントから使う">AI アシスタント</a> · <a href="#よくある質問">よくある質問</a>
+</p>
+
+---
+
+1 台の PC で複数の動画を変換すると、1 本ずつ順番待ちになります。その横にある ROG Ally や古いノート PC、2 台目のデスクトップのハードウェアエンコーダーは使われないままです。RenderLink は両方のマシンで FFmpeg エンコーダーを実際に試し、SSH でファイル単位に割り当てて同時に変換し、すべての MP4 を検証してからフォルダーに置きます。クラウドへのアップロードもアカウント登録も不要で、メイン PC 1 台でも使えます。
+
+> AI への依頼例：「RenderLink で A.mov と B.mp4 の割り当てを確認して。携帯型 PC が使えれば分担して変換し、検証結果を教えてください。」
+
+## まずはここから
+
+| お使いの環境 | 参照先 |
+|---|---|
+| **Windows PC 1 台** | [クイックスタート](#クイックスタート)の手順 1 と 5 のみ。`--target local` で QSV、AMF、NVENC を SSH なしで使います。 |
+| **PC と Windows の携帯型 PC または予備の PC** | [クイックスタート](#クイックスタート)：一度ペアリングすれば、以降は毎回 2 台で分担できます。 |
+| **Claude Code、Codex、Gemini CLI** | [AI アシスタントから使う](#ai-アシスタントから使う)。 |
+| **ZIP ではなく uv で入れたい** | [uv でインストール](#uv-でインストール)。 |
+| **まず効果を見たい** | [ベンチマーク](#ベンチマーク)。 |
+
+## クイックスタート
+
+どちらも Windows x64 で、信頼できる LAN に接続します。メイン PC には OpenSSH クライアントと、PATH 上の FFmpeg と ffprobe が必要です（FFmpeg はウィザードから WinGet で導入できます）。
+
+**1 · ダウンロード。** [ZIP](https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip) を入手して [SHA-256](https://github.com/lovemage/RenderLink/releases/latest) を照合し、両方のマシンですべて展開します。ZIP は未署名で、Python と MCP が含まれます。
+
+**2 · メイン PC。** `renderlink.exe` をダブルクリックし、**1** を選びます。LAN の IPv4 を控え、必要なら PATH に追加します。ペアリングの確認画面は開いたままにします。
+
+**3 · 携帯型 PC。** `renderlink.exe` を管理者として起動し、**2** を選びます。メイン PC の IP と、専用の標準ユーザー用パスワードを 2 回入力します。OpenSSH Server の導入、自動起動、メイン PC からの接続だけを許可するファイアウォール規則の設定が行われます。指紋の表示を残しておきます。
+
+**4 · ペアリング。** メイン PC に戻ってペアリングを承認し、携帯型 PC の IPv4 を入力して **SHA-256 指紋全体**を照合します。SSH のプロンプトに新しい RenderLink パスワードを入力し、単体版 FFmpeg のコピーを許可します。携帯型 PC は普段のアカウントのまま使えます。続けて登録する AI クライアントを選びます。後から **3** でも登録できます。
+
+**5 · 変換。**
+
+```powershell
+renderlink doctor                                   # 各マシンで使えるエンコーダーを確認
+renderlink smoke --target worker --out check        # 音声付き 10 秒のテスト映像
+renderlink plan   A.mov B.mp4 --out exports         # 割り当てを確認（素材は送信しない）
+renderlink render A.mov B.mp4 --out exports         # 変換・回収・検証
+```
+
+ファイル名を手元の動画に置き換えてください。空の出力フォルダーか別のファイル名を使います。既存のファイルは上書きされません。PATH 変更後はサインインし直すか、展開先で `.\renderlink.exe` を実行します。
+
+## ベンチマーク
+
+60 秒の 1080p60 動画 4 本（各 290 MB、40 Mb/s H.264＋AAC）を H.264 8 Mb/s に変換。LAN 転送、SHA-256 照合、全編デコードによる検証を**含めた**、バッチ全体の実時間です。
+
+| 実行先 | `--target` | 所要時間 | CPU のみとの比較 |
+|---|---|---:|---:|
+| メイン PC の CPU（Core Ultra X7 358H、libx264） | `cpu` | 151 秒 | 1.0× |
+| 携帯型 PC のみ（ROG Xbox Ally X、Radeon 890M AMF） | `worker` | 141 秒 | 1.1× |
+| メイン PC の GPU（Intel Arc B390 QSV） | `local` | 88 秒 | 1.7× |
+| **2 台で自動分担**（QSV＋AMF） | `auto` | **80 秒** | **1.9×** |
+
+この結果からわかること：
+
+- メイン PC にハードウェアエンコーダーがなければ、携帯型 PC を加えるとバッチ時間はほぼ半分になります。
+- 携帯型 PC 単体でもメイン PC の CPU より速いので、`--target worker` で任せている間、メイン PC は編集やゲームに使えます。
+- メイン PC に高速な GPU がある場合、携帯型 PC の上乗せは約 10% です。1 本あたりの QSV エンコード自体は 9.2 秒で、残りの大半は検証にかかっています。次に高速化するのは検証です。
+
+1 組の家庭用環境で、合成テスト映像を使って測定した結果です。実際の速度は素材のコーデック、ネットワーク、電源設定によって変わります。同じコマンドを手元の動画で実行して比較できます。詳しくは[テストログ](docs/validation.md)を参照してください。
+
+## 仕組み
 
 ![動画の割り当て](docs/assets/routing.svg)
 
-## 初回セットアップ
+| 手順 | 内容 |
+|---|---|
+| **検出** | 各マシンで QSV、AMF、NVENC、libx264 を使って 5 フレームを実際にエンコードし、動作したエンコーダーだけを使います。空き RAM も測定します。 |
+| **割り当て** | ハードウェア優先、同条件ならメイン PC。複数のファイルを使えるマシンに交互に割り当てます。オフラインや空き RAM 2 GiB 未満のマシンは除外します。 |
+| **転送** | ファイル全体を SSH でペアリング済みのワーカーに送ります。ホスト鍵は Ed25519 で固定し、ログイン鍵はメイン PC のアドレスからのみ使えます。 |
+| **変換** | マシンごとに 1 つのキューを同時に実行します。1 本の動画は 1 台で処理します。 |
+| **検証** | 戻ってきた MP4 が SHA-256 と一致し、H.264 の映像、想定どおりの音声と長さを持ち、最後までデコードできることを確認します。 |
+| **後片付け** | メイン PC 側のファイルの検証が通ってから、ワーカー側のファイルを削除します。 |
 
-信頼できる LAN に Windows x64 の端末を接続します。メイン PC には OpenSSH クライアントと PATH 上の FFmpeg、ffprobe が必要です。FFmpeg はウィザードから WinGet で導入できます。未署名の ZIP には Python と MCP が含まれます。SHA-256 を照合し、両方の端末ですべて展開してください。
+**クラウドなし、上書きなし、管理者アカウントの共有なし。手元のファイルの検証が終わるまで、ワーカー側のファイルは削除しません。**
 
-1. メイン PC で `renderlink.exe` をダブルクリックし、**1** を選びます。LAN の IPv4 を控え、必要なら PATH に追加します。ペアリングの確認画面を開いたままにします。
-2. 携帯型 PC で `renderlink.exe` を管理者として起動し、**2** を選びます。メイン PC の IP と専用の標準ユーザー用パスワードを入力します。OpenSSH Server の導入、自動起動、接続元を絞ったファイアウォール規則の設定が行われます。指紋の表示を残します。
-3. メイン PC に戻り、ペアリングを選び、携帯型 PC の IPv4 を入力します。**SHA-256 指紋全体**を照合します。新しい RenderLink パスワードを SSH に入力し、単体版 FFmpeg のコピーを許可します。携帯型 PC は普段のアカウントのまま使えます。
-4. AI クライアントを選んで登録し、再起動します。後から **3** でも登録できます。PATH 変更後はサインインし直すか、展開先で `.\renderlink.exe` を使います。
-
-```powershell
-renderlink doctor
-renderlink smoke --target worker --out check
-renderlink plan A.mov B.mp4 --out exports
-renderlink render A.mov B.mp4 --out exports
-```
-
-ファイル名を手元の動画に置き換えてください。`plan` は素材を送信せずに割り当てを表示し、`smoke` は音声付きの 10 秒のテスト映像を生成します。既存の出力や同名ファイルは上書きできません。
-
-## 実行先を選ぶ
+### 実行先を選ぶ
 
 | `--target` | 動画の割り当て |
 |---|---|
@@ -40,19 +109,50 @@ renderlink render A.mov B.mp4 --out exports
 | `gpu` | メイン PC の QSV、AMF、NVENC の順に選択。 |
 | `worker` | ペアリングした携帯型 PC のみ。接続できない場合は失敗します。 |
 
-各端末で別々の動画を並行処理します。1 本の動画は 1 台で処理し、RAM も個別に使用します。入力は信頼できる SDR の MP4、MOV、MKV、WebM。出力は 8 ビット H.264、目標 8 Mb/s、音声があれば最初のトラックを AAC にします。編集プロジェクト、字幕、HDR の維持には非対応です。
+入力は信頼できる SDR の MP4、MOV、MKV、WebM。出力は 8 ビット H.264、目標 8 Mb/s、音声があれば最初のトラックを AAC にします。
 
-## Codex · Gemini CLI · Claude Code
+## AI アシスタントから使う
 
-**3** でインストール済みクライアントにローカル stdio MCP サーバーを登録できます。手動で登録する場合は該当するコマンドを実行し、必要に応じて実行ファイルの絶対パスを指定してください。
+**3** で、見つかったクライアントにローカル stdio MCP サーバーを登録します。手動で登録する場合：
 
 ```powershell
+claude mcp add --scope user renderlink -- renderlink mcp
 codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
-claude mcp add --scope user renderlink -- renderlink mcp
 ```
 
-`renderlink_doctor`、`renderlink_plan`、`renderlink_render` が使えます。後者 2 つは絶対パスの配列 `inputs`、`output_dir`、`target` を取ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。
+`renderlink` が PATH にない場合は実行ファイルの絶対パスを指定します。`renderlink_doctor`、`renderlink_plan`、`renderlink_render` が使えます。後者 2 つは絶対パスの配列 `inputs`、`output_dir`、`target` を取ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。[Codex skill](skills/renderlink/SKILL.md) も同梱しています。
+
+## uv でインストール
+
+ZIP をダウンロードしたくない場合は、[uv](https://docs.astral.sh/uv/) を入れたうえで次を実行します。`renderlink` が PATH に追加され、Python と MCP も含まれます。ペアリング情報は `%USERPROFILE%\.renderlink` に保存されます。携帯型 PC では管理者として `renderlink setup` を実行し、**2** を選びます。
+
+```powershell
+uv tool install git+https://github.com/lovemage/RenderLink
+renderlink setup
+```
+
+インストールせずに MCP サーバーだけ登録することもできます：
+
+```powershell
+claude mcp add --scope user renderlink -- uvx --from git+https://github.com/lovemage/RenderLink renderlink mcp
+```
+
+ソースから実行する場合は、`renderlink` を `python renderlink.py`（Python 3.10 以上）に置き換え、MCP 用に `requirements-mcp.txt` をインストールします。
+
+## 対応ハードウェア
+
+| ハードウェア | エンコーダー | 状況 |
+|---|---|---|
+| Intel Arc B390（Core Ultra X7 358H） | `h264_qsv` | 動作確認済み |
+| ROG Xbox Ally X（Radeon 890M） | `h264_amf` | 動作確認済み |
+| x64 CPU 全般 | `libx264` | 動作確認済み |
+| NVIDIA GeForce / RTX | `h264_nvenc` | 検出のみ、実機未検証 |
+| その他の Windows 10/11 x64 PC（ワーカー） | 上記いずれか | 動作する見込み、報告歓迎 |
+| Windows を入れた Steam Deck | `h264_amf` | 未検証 |
+| SteamOS、Linux、macOS | | 非対応 |
+
+ほかの機器で試しましたか？`renderlink doctor` の出力を添えて [issue](https://github.com/lovemage/RenderLink/issues) を開いていただければ、この表に追加します。
 
 ## スリープと再取得
 
@@ -63,6 +163,9 @@ claude mcp add --scope user renderlink -- renderlink mcp
 <a id="manual"></a>
 
 ## SSH の手動設定
+
+<details>
+<summary>2 を使わずに携帯型 PC を手動で設定する</summary>
 
 新規導入時は携帯型 PC の管理者 PowerShell で実行し、メイン PC の IPv4 を入力します。既存の SSH 設定がある場合は[ガイド](docs/guide.md)を先に確認してください。
 
@@ -88,10 +191,39 @@ renderlink pair $worker
 renderlink doctor
 ```
 
-ソースから実行する場合は Python 3.10 以上で `renderlink` を `python renderlink.py` に置き換え、MCP 用に `requirements-mcp.txt` をインストールします。SSH には Windows Hello の PIN と別の専用パスワードを使います。
+SSH には Windows Hello の PIN と別の専用パスワードを使います。
 
-## 動作確認
+</details>
 
-Intel Arc B390 QSV、CPU libx264、ROG Xbox Ally X の Radeon 890M AMF を確認しました。携帯型 PC で 1080p30 のテスト映像 10 秒分の変換に 1.81 秒かかりました。転送と検証は含みません。Steam Deck は未検証、SteamOS は非対応です。
+## よくある質問
 
-[Setup & troubleshooting](docs/guide.md) · [Test log](docs/validation.md) · [Codex skill](skills/renderlink/SKILL.md) · [Build](docs/build.md) · [Issues](https://github.com/lovemage/RenderLink/issues)
+**動画はネットワークの外に出ますか？**
+出ません。LAN 内の SSH で、ペアリングしたワーカーにだけ送られます。`--target local`、`cpu`、`gpu` は SSH 接続を一切行いません。
+
+**1 本の長い動画を複数のマシンで分割できますか？**
+できません。1 本の動画は 1 台で処理します。2 台目が効くのは複数ファイルのバッチです。
+
+**メイン PC にすでに高速な GPU があります。使う意味はありますか？**
+キューが 1 本増えます（上のベンチマークでは約 10%）。または `--target worker` でバッチ全体を任せ、メイン PC を空けておけます。
+
+**対応している形式と設定は？**
+入力：SDR の MP4、MOV、MKV、WebM。出力：H.264 8 Mb/s＋AAC。HDR、字幕、HEVC/AV1、ビットレートの指定には未対応です。
+
+**ファイルが上書きされることはありますか？**
+ありません。出力名がすでにあれば処理を拒否し、元のファイルも変更しません。
+
+**ZIP が未署名ですが安全ですか？**
+リリースページの SHA-256 を照合するか、[uv](#uv-でインストール) でソースからインストールし、先にコードを読んでください。全体で約 1,000 行です。
+
+**携帯型 PC は自分のアカウントのままでいいですか？**
+はい。変換は SSH 経由で別の標準アカウント `RenderLink` として動くので、普段のアカウントでそのままゲームができます。
+
+## コントリビュート
+
+不具合の報告、動作確認の報告、プルリクエストは [Issues](https://github.com/lovemage/RenderLink/issues) で歓迎します。[セットアップとトラブルシューティング](docs/guide.md)と[ビルド手順](docs/build.md)も参照してください。テストは `python -m unittest discover -s tests -v` で実行できます。
+
+⭐ RenderLink が役に立ったら、スターを付けていただけると他の人も見つけやすくなります。
+
+## ライセンス
+
+[MIT](LICENSE)

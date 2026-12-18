@@ -12,6 +12,8 @@ The test media consisted of a synthetic 1920 × 1080 pattern at 30 fps and a 440
 | Connected batch | Two distinct files assigned to QSV and AMF in concurrent queues. Both returned 300 frames and AAC. Hash and full decode checks passed. Worker job directory removed. |
 | Retrieval retry | Simulated a transfer failure after real remote encoding. Fetch recovered all 300 frames and verified the output before cleanup. |
 | Packaged MCP | SDK stdio client discovered three tools. Doctor, plan and render ran on two devices. Verified an environment fix for Windows OpenSSH when ProgramData is omitted by the client. |
+| Batch benchmark | Four synthetic 60 s 1080p60 clips, 290 MB each (40 Mb/s H.264, AAC), to H.264 8 Mb/s. End-to-end wall time including LAN transfer, SHA-256 and full-decode verification: `cpu` 151 s, `worker` 141 s, `local` (QSV) 88 s, `auto` (QSV + AMF) 80 s. All 16 outputs verified. A raw QSV encode of one clip without verification took 9.2 s. |
+| Package install | `uv build` wheel installed with uvx on Python 3.10 and 3.13. `doctor` ran, MCP stdio listed three tools, state resolved to `%USERPROFILE%\.renderlink`. |
 | Power | Both execution state calls succeeded during a real worker job. Long-duration battery standby, forced sleep and restart recovery have not been validated. |
 
 The initial pair was configured manually. The packaged setup wizard has not been through a separate clean Windows onboarding cycle. Registration in a client is distinct from validating a live model session. NVIDIA NVENC is probed where available and has not been hardware-tested here. Steam Deck hardware has not been tested under Windows. SteamOS and Linux workers are outside this release.
