@@ -1,0 +1,17 @@
+# Validation log · Windows x64
+
+The test media consisted of a synthetic 1920 × 1080 pattern at 30 fps and a 440 Hz tone. These observations describe one setup. Actual throughput depends on source decoding, filters, network and power limits.
+
+| Test | Observed result |
+| --- | --- |
+| OpenSSH pairing | A dedicated standard account authenticated with a source-restricted Ed25519 key. A vendor account and desktop PIN were unnecessary. |
+| Main PC | Intel Core Ultra X7 358H, Intel Arc B390. H.264 QSV and CPU libx264 passed. |
+| ROG Xbox Ally X | Ryzen AI Z2 Extreme, Radeon 890M. H.264 AMF and CPU libx264 passed probes. |
+| Initial standalone worker test | FFmpeg 9.0.2, H.264 AMF, 8 Mb/s target, AAC 128 kb/s. Worker encoding took 1.808 s. Total duration was 10.000 s, 300 frames. Transfer and validation are outside that time. |
+| Offline preflight | During a connection timeout both files completed on local QSV. |
+| Connected batch | Two distinct files assigned to QSV and AMF in concurrent queues. Both returned 300 frames and AAC. Hash and full decode checks passed. Worker job directory removed. |
+| Retrieval retry | Simulated a transfer failure after real remote encoding. Fetch recovered all 300 frames and verified the output before cleanup. |
+| Packaged MCP | SDK stdio client discovered three tools. Doctor, plan and render ran on two devices. Verified an environment fix for Windows OpenSSH when ProgramData is omitted by the client. |
+| Power | Both execution state calls succeeded during a real worker job. Long-duration battery standby, forced sleep and restart recovery have not been validated. |
+
+The initial pair was configured manually. The packaged setup wizard has not been through a separate clean Windows onboarding cycle. Registration in a client is distinct from validating a live model session. NVIDIA NVENC is probed where available and has not been hardware-tested here. Steam Deck hardware has not been tested under Windows. SteamOS and Linux workers are outside this release.

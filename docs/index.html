@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RenderLink · Windows video encoding</title>
+<meta name="description" content="Use the PC on your desk and the handheld beside it for H.264 encoding. Open source for Windows, with MCP for Codex, Gemini CLI and Claude Code.">
+<meta property="og:image" content="https://lovemage.github.io/RenderLink/assets/renderlink.png">
+<style>
+*{box-sizing:border-box}body{background:#08111d;color:#e9f3fe;font:17px/1.6 system-ui,sans-serif;margin:0}main{width:min(1100px,92%);margin:auto}nav,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px 0}nav strong{font-size:21px}a{color:#81e5e1;text-underline-offset:5px}nav a,footer a{text-decoration:none}img{display:block;width:100%;border-radius:18px}select{background:#0b1b2e;color:inherit;padding:9px;border-radius:9px;font:inherit;border:1px solid #446079}h1{font-size:clamp(1.9rem,4vw,3.4rem);line-height:1.15;letter-spacing:-.035em;max-width:21em;margin:36px 0 16px}p{color:#b0c5d8;max-width:800px;margin:10px 0}.actions{justify-content:flex-start}.cta{background:#ffa568;color:#111824;border-radius:12px;padding:14px 22px;font-weight:750;text-decoration:none}.cta:hover{background:#ffbc85}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:24px;margin:30px 0}article{border-top:1px solid #314457;padding-top:14px}h2{font-size:20px;color:#f4f7fb;margin:12px 0}small{display:block;color:#a9bfd2}footer{border-top:1px solid #314457;margin-top:28px}code{color:#f1f6ff}#lang{margin-left:auto}
+</style></head>
+<body><main>
+<nav><strong>RenderLink</strong><select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">繁體中文</option><option value="ja">日本語</option><option value="ko">한국어</option></select><a href="https://github.com/lovemage/RenderLink">GitHub ↗</a></nav>
+<img src="assets/renderlink.png" alt="RenderLink" width="2078" style="height:auto">
+<h1 id="lead">Give your handheld a video job.</h1>
+<p id="intro">Encode on a Windows PC or split a batch between your PC and handheld. Ask Codex, Gemini CLI or Claude Code to plan the work over MCP.</p>
+<div class="actions"><a class="cta" id="dl" href="https://github.com/lovemage/RenderLink/releases/latest/download/RenderLink-Windows-x64.zip">Download · Windows x64</a>
+<a id="guide" href="https://github.com/lovemage/RenderLink#manual">Manual setup</a>
+<a href="https://github.com/lovemage/RenderLink/releases/latest">Release · SHA-256</a></div>
+<small id="note">Unsigned ZIP. Verify the checksum, extract all files and run renderlink.exe. FFmpeg is separate.</small>
+<section>
+<article><h2 id="h1">01 / Main PC</h2><p id="s1">Choose 1 to see your LAN IP. Keep the window open and set up the worker before pairing.</p></article>
+<article><h2 id="h2">02 / Handheld</h2><p id="s2">Run as administrator and choose 2. Enter the main PC IP and set a separate password. Compare both fingerprints.</p></article>
+<article><h2 id="h3">03 / AI tools</h2><p id="s3">Finish pairing on the PC. Choose 3 to connect AI clients. Restart them and ask for a RenderLink plan.</p></article></section>
+<img src="assets/routing.svg" alt="Two separate files on a local PC and paired Windows handheld">
+<p id="tested">Tested on ROG Xbox Ally X. Steam Deck is untested. SteamOS is unsupported.</p>
+<footer><span>RenderLink · MIT</span><a href="https://github.com/lovemage/RenderLink/issues">GitHub Issues ↗</a></footer>
+</main>
+<script>
+const ids=['lead','intro','dl','guide','note','h1','s1','h2','s2','h3','s3','tested'];
+const data={
+en:ids.map(i=>document.getElementById(i).textContent),
+zh:['讓掌機分擔影片轉檔','用 Windows 電腦單機轉檔，或把多支影片分給主機和掌機。Codex、Gemini CLI 與 Claude Code 可透過 MCP 查看分派計畫。','下載 Windows x64 版','手動 SSH 設定','此 ZIP 未簽章。請核對 SHA-256，完整解壓縮後開啟 renderlink.exe。FFmpeg 需另行安裝。','01 / 主機','選 1，記下區網 IP。先保留視窗，等掌機完成設定後再配對。','02 / 掌機','以系統管理員身分開啟，選 2。輸入主機 IP，設定專用密碼，並核對兩邊的指紋。','03 / AI 工具','在主機完成配對，選 3 註冊 AI 工具。重開 AI 後請它用 RenderLink 規劃分工。','已實測 ROG Xbox Ally X。Steam Deck 尚未測試，暫不支援 SteamOS。'],
+ja:['携帯型 PC でも動画をエンコード','Windows PC 単体でも、複数の動画を携帯型 PC と分担する場合でも、Codex・Gemini CLI・Claude Code から MCP 経由で割り当てを確認できます。','Windows x64 版をダウンロード','SSH の手動設定','未署名の ZIP です。SHA-256 を照合し、すべて展開して renderlink.exe を起動します。FFmpeg は別途必要です。','01 / メイン PC','1 を選択して LAN の IP を控えます。画面を開いたまま携帯型 PC の設定に進みます。','02 / 携帯型 PC','管理者として起動し、2 を選択します。メイン PC の IP を入力し、専用のパスワードを設定します。両方の指紋を照合してください。','03 / AI ツール','メイン PC でペアリングし、3 で AI を登録します。AI を再起動して割り当ての確認を依頼してください。','ROG Xbox Ally X で動作確認済み。Steam Deck は未検証、SteamOS は非対応です。'],
+ko:['휴대용 PC와 영상 인코딩 작업을 나눠 보세요','Windows PC 한 대로 작업하거나 여러 영상을 휴대용 PC와 나눠 처리하세요. Codex, Gemini CLI, Claude Code에서 MCP로 작업 배분을 확인할 수 있습니다.','Windows x64 다운로드','SSH 수동 설정','서명되지 않은 ZIP입니다. SHA-256을 확인하고 전체 압축을 푼 뒤 renderlink.exe를 실행하세요. FFmpeg는 별도로 설치합니다.','01 / 메인 PC','1을 선택하고 LAN IP를 확인하세요. 창을 열어 둔 채 휴대용 PC를 설정합니다.','02 / 휴대용 PC','관리자 권한으로 실행하고 2를 선택하세요. 메인 PC IP를 입력하고 전용 암호를 설정하세요. 양쪽 지문을 대조하세요.','03 / AI 도구','메인 PC에서 페어링을 마치고 3으로 AI를 등록하세요. AI를 다시 시작하고 작업 배분을 요청하세요.','ROG Xbox Ally X에서 검증했습니다. Steam Deck은 미검증이며 SteamOS는 지원하지 않습니다.']};
+const sel=document.getElementById('lang');
+function show(k){if(!data[k]||!Array.isArray(data[k]))k='en';sel.value=k;document.documentElement.lang=k==='zh'?'zh-Hant':k;
+ids.forEach((id,n)=>document.getElementById(id).textContent=data[k][n]);
+document.getElementById('guide').href='https://github.com/lovemage/RenderLink/blob/main/'+({en:'README',zh:'README.zh-TW',ja:'README.ja',ko:'README.ko'})[k]+'.md#manual'}
+sel.onchange=()=>{location.hash=sel.value;show(sel.value)};show(location.hash.slice(1)||navigator.language.slice(0,2));
+</script></body></html>

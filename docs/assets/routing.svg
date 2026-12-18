@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="336" viewBox="0 0 1120 336" role="img" aria-labelledby="title">
+<title id="title">Two files routed to local and handheld encoders. Results verified on the main PC.</title>
+<defs>
+ <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#203548"/></pattern>
+ <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#9cb8cd"/></marker>
+</defs>
+<rect width="1120" height="336" rx="22" fill="#081321"/><rect width="1120" height="336" rx="22" fill="url(#grid)"/>
+<g fill="none" stroke="#9cb8cd" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M232 168H284"/><path d="M454 168H480Q505 168 505 142V103Q505 82 530 82H550"/>
+<path d="M454 168H480Q505 168 505 192V235Q505 254 530 254H550"/>
+<path d="M828 82H855Q877 82 877 108V144Q877 168 900 168H919"/>
+<path d="M828 254H855Q877 254 877 229V193Q877 168 900 168H919"/>
+</g>
+<g fill="#102235" stroke="#355069">
+<rect x="29" y="102" width="202" height="132" rx="16"/><rect x="286" y="112" width="170" height="112" rx="16"/>
+<rect x="553" y="22" width="274" height="120" rx="16" stroke="#52ddce"/><rect x="553" y="194" width="274" height="120" rx="16" stroke="#ff934d"/>
+<rect x="921" y="103" width="172" height="130" rx="16"/>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="21" fill="#f4f7fa">
+<text x="130" y="147">CLI / MCP</text><text x="371" y="158">RenderLink</text>
+<text x="690" y="59" fill="#68e4d5">01 · Local PC</text><text x="690" y="230" fill="#ffa467">02 · Handheld</text>
+<text x="1007" y="154">Verify</text>
+<g font-size="17" fill="#b2cbdd" font-weight="400">
+<text x="130" y="181">A.mov + B.mp4</text><text x="130" y="207">2 jobs</text><text x="371" y="191">Probe + route</text>
+<text x="690" y="92">Intel QSV / CPU</text><text x="690" y="118">A → H.264</text>
+<text x="690" y="263">SSH · Radeon AMF</text><text x="690" y="289">B → H.264</text>
+<text x="1007" y="184">SHA-256</text><text x="1007" y="209">Full decode</text>
+</g></g></svg>
