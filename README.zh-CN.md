@@ -172,6 +172,15 @@ claude mcp add --scope user renderlink -- uvx --from git+https://github.com/love
 
 掌机已经编码完成但回传中断时，运行 `renderlink fetch JOB_ID`。主机核对 SHA-256 并完整解码后才会清理远程工作文件。编码过程中断则需要新建任务。请勿公开 `.renderlink`。
 
+## 重启之后
+
+两次任务之间，掌机上不会常驻任何 RenderLink 程序。每批视频都是主机通过 SSH 连进来执行的，所以掌机只需要 OpenSSH Server 服务；这个服务开机就会启动，不需要有人登录。
+
+- **SSH 要设为开机自动启动。** 选项 **2** 会帮你设置。如果掌机的 SSH 是手动启动，`renderlink doctor` 会显示 `warning`。要修复的话，在掌机上以管理员身份重新运行选项 **2**，现有账户和防火墙规则都会保留。
+- **休眠。** RenderLink 无法唤醒已经休眠的掌机。在选项 **2** 中对“接通电源时永不休眠”回答 **Y**，或者在转码前使用选项 **4**。电池模式下的设置不会被修改。
+- **两台设备的 IP 要固定。** 配对绑定掌机的 IP，掌机也只接受来自主机 IP 的密钥。请在路由器的 DHCP 设置中保留这两个地址。如果其中一个变了，请参考[操作指南](docs/guide.md#an-existing-ssh-installation)。
+- **转码过程中重启**会中断这个视频。如果掌机已经先编码完成，用 `renderlink fetch JOB_ID` 取回；没有完成就重新运行一次任务。
+
 <a id="manual"></a>
 
 ## 手动配置 SSH

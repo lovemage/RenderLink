@@ -40,8 +40,13 @@ def worker_setup():
         subprocess.run(["net.exe", "user", "RenderLink", "*", "/add"], check=True)
     else:
         print("Existing account kept. Verify it is a standard local user.")
+    awake_ac = yes(
+        "Never sleep while plugged in, so jobs can reach it after a restart? "
+        "Recommended for a dedicated worker. Battery settings stay as they are."
+    )
     print("Setting up OpenSSH. Windows Update may take several minutes.")
-    print(ps(f"$hostIP='{host}'\n" + script("worker"), timeout=1800))
+    flags = f"$hostIP='{host}'\n$awakeAC=${'true' if awake_ac else 'false'}\n"
+    print(ps(flags + script("worker"), timeout=1800))
     print("Compare this SHA256 fingerprint on the main PC before connecting.")
 
 

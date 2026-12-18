@@ -10,6 +10,11 @@ from .transport import Worker, ps
 FF = "$ff=Join-Path $HOME 'RenderLink/tools/ffmpeg.exe'\n"
 PROBE = Path(__file__).with_name("probe.ps1").read_text(encoding="utf8")
 TARGETS = ("auto", "cpu", "gpu", "local", "worker")
+BOOT_WARNING = (
+    "SSH on the worker starts manually, so after a restart the worker stays offline. "
+    "On the worker, re-run renderlink setup option 2 as administrator, "
+    "or run Set-Service sshd -StartupType Automatic in an elevated PowerShell."
+)
 
 
 def inspect(worker=None):
@@ -30,6 +35,8 @@ def discover(target="auto"):
         future = pool.submit(inspect, worker) if worker else None
         local = inspect() if target != "worker" else None
         remote = future.result() if future else None
+    if remote and remote.get("ssh_autostart") is False:
+        remote["warning"] = BOOT_WARNING
     return worker, {"local": local, "worker": remote}
 
 

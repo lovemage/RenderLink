@@ -1,6 +1,6 @@
 # Pairing and troubleshooting
 
-[English](../README.md) · [繁體中文](../README.zh-TW.md) · [日本語](../README.ja.md) · [한국어](../README.ko.md)
+[English](../README.md) · [繁體中文](../README.zh-TW.md) · [简体中文](../README.zh-CN.md) · [日本語](../README.ja.md) · [한국어](../README.ko.md)
 
 ## What travels over the LAN
 
@@ -55,9 +55,9 @@ Pass this object to `renderlink_plan`, then to `renderlink_render` after approvi
 
 ## Power and connectivity
 
-An SSH session alone does not guarantee wakefulness. While transferring, encoding and validating, RenderLink uses [Windows execution state requests](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) on active devices. Closing the session releases the request when the worker's helper exits. Remote requests use a separate SSH channel with keepalives. Option 4 runs a timed request on the device where you open it. It does not change the permanent power plan. The screen can turn off. Keep both devices on AC with unobstructed cooling.
+An SSH session alone does not guarantee wakefulness. While transferring, encoding and validating, RenderLink uses [Windows execution state requests](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-setthreadexecutionstate) on active devices. Closing the session releases the request when the worker's helper exits. Remote requests use a separate SSH channel with keepalives. Option 4 runs a timed request on the device where you open it. It does not change the permanent power plan. Option 2 can instead set the worker's plugged-in sleep and hibernate timeouts to never, so it stays reachable after a restart. Battery timeouts are not changed. The screen can turn off. Keep both devices on AC with unobstructed cooling.
 
-Manual sleep, loss of power and [Modern Standby](https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby-network-connectivity) can interrupt communication. Wake the device before sending work. There is no remote wake feature. If the worker fails detection, auto uses an eligible local encoder. A failure during an active job is reported rather than silently starting a second encode.
+Manual sleep, loss of power and [Modern Standby](https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby-network-connectivity) can interrupt communication. Wake the device before sending work. There is no remote wake feature. After a restart the worker is reachable before anyone signs in, provided `sshd` starts automatically. `renderlink doctor` adds a `warning` to the worker when it does not. If the worker fails detection, auto uses an eligible local encoder. A failure during an active job is reported rather than silently starting a second encode.
 
 ## Retry and removal
 

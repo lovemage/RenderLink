@@ -172,6 +172,15 @@ claude mcp add --scope user renderlink -- uvx --from git+https://github.com/love
 
 인코딩 후 전송이 끊기면 `renderlink fetch JOB_ID`로 다시 받으세요. SHA-256 대조와 전체 디코딩이 끝난 뒤 원격 작업 파일을 삭제합니다. 인코딩 자체가 끊기면 새 작업이 필요합니다. `.renderlink`를 공개하지 마세요.
 
+## 재시작한 뒤
+
+작업과 작업 사이에 휴대용 PC에서 상주하는 RenderLink 프로그램은 없습니다. 매번 메인 PC가 SSH로 접속해 실행하므로 휴대용 PC에는 OpenSSH Server 서비스만 있으면 됩니다. 이 서비스는 부팅할 때 자동으로 시작되며 로그인할 필요가 없습니다.
+
+- **SSH가 부팅 시 자동으로 시작되어야 합니다.** **2**번이 이렇게 설정합니다. 휴대용 PC의 SSH가 수동 시작으로 되어 있으면 `renderlink doctor`에 `warning`이 표시됩니다. 고치려면 휴대용 PC에서 관리자 권한으로 **2**번을 다시 실행하세요. 기존 계정과 방화벽 규칙은 그대로 유지됩니다.
+- **절전.** RenderLink는 절전 중인 휴대용 PC를 깨울 수 없습니다. **2**번의 “전원 연결 시 절전 안 함”에 **Y**로 답하거나 인코딩 전에 **4**번을 사용하세요. 배터리 사용 시 설정은 바꾸지 않습니다.
+- **두 기기의 IP 주소를 고정하세요.** 페어링은 휴대용 PC의 주소에 묶이고, 휴대용 PC는 메인 PC 주소에서 온 키만 받습니다. 공유기의 DHCP 설정에서 두 주소를 예약하세요. 하나가 바뀌면 [가이드](docs/guide.md#an-existing-ssh-installation)를 참고하세요.
+- **작업 도중 재시작**하면 그 인코딩은 중단됩니다. 휴대용 PC가 먼저 인코딩을 끝냈다면 `renderlink fetch JOB_ID`로 가져오고, 아니라면 작업을 다시 실행하세요.
+
 <a id="manual"></a>
 
 ## SSH 수동 설정

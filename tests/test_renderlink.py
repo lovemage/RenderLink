@@ -64,6 +64,27 @@ class Routing(unittest.TestCase):
                 scheduler.discover(target)
             config.assert_not_called()
 
+    def test_worker_without_boot_start_is_flagged(self):
+        manual = dict(ALLY, ssh_autostart=False)
+        with (
+            patch.object(transport.Worker, "configured", return_value=Mock()),
+            patch.object(
+                scheduler, "inspect", side_effect=lambda w=None: manual if w else PC
+            ),
+        ):
+            nodes = scheduler.discover("auto")[1]
+        self.assertIn("Set-Service sshd", nodes["worker"]["warning"])
+        self.assertNotIn("warning", nodes["local"])
+        with (
+            patch.object(transport.Worker, "configured", return_value=Mock()),
+            patch.object(
+                scheduler,
+                "inspect",
+                side_effect=lambda w=None: dict(ALLY, ssh_autostart=True) if w else PC,
+            ),
+        ):
+            self.assertNotIn("warning", scheduler.discover("auto")[1]["worker"])
+
     def test_private_only(self):
         for bad in ("127.0.0.1", "8.8.8.8", "host", "0.0.0.0", "10.1.1.1;exit"):
             with self.assertRaises(ValueError):

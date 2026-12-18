@@ -172,6 +172,15 @@ During jobs, RenderLink asks Windows to keep the active machines awake while sti
 
 If retrieval fails after encoding, run `renderlink fetch JOB_ID`. Cleanup follows SHA-256 comparison and full decoding. An interrupted encode needs a new job. Keep `.renderlink` private.
 
+## After a restart
+
+Nothing from RenderLink runs on the worker between jobs. The PC connects over SSH for each batch, so the worker only needs the OpenSSH Server service, which starts at boot without anyone signing in.
+
+- **SSH must start at boot.** Option **2** sets this. `renderlink doctor` shows a `warning` when the worker's SSH starts manually. To fix it, re-run option **2** on the worker as administrator. The existing account and firewall rule are kept.
+- **Sleep.** RenderLink cannot wake a sleeping worker. Answer **Y** to *never sleep while plugged in* in option **2**, or use option **4** before a batch. Battery settings are left alone.
+- **Keep both IP addresses fixed.** Pairing is tied to the worker's address, and the worker only accepts the key from the PC's address. Reserve both in your router's DHCP settings. If one changes, see [the guide](docs/guide.md#an-existing-ssh-installation).
+- **A restart during a job** stops that encode. If the worker finished encoding first, `renderlink fetch JOB_ID` retrieves the file. Otherwise, run the job again.
+
 <a id="manual"></a>
 
 ## Manual SSH setup
