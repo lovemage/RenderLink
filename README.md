@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  Read in: <b>English</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+  Read in: <b>English</b> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </p>
 
 <p align="center">
@@ -81,6 +81,18 @@ What this means:
 - With no hardware encoder on the PC, adding the handheld roughly halves the batch.
 - The handheld alone finishes faster than the PC's CPU, so `--target worker` frees the PC for editing or gaming while the batch runs.
 - With a fast GPU already on the PC, the handheld adds about 10%. A raw QSV encode of one clip takes 9.2 s, and most of the remaining time is verification. So verification is the next thing to speed up.
+
+### Single clips
+
+One file at a time, same source format and the same end-to-end timing:
+
+| Clip length | PC CPU | PC GPU (QSV) | Handheld only |
+|---|---:|---:|---:|
+| 15 s | 10.2 s | 7.6 s | 24.9 s |
+| 60 s | 35.2 s | 21.6 s | 44.8 s |
+| 180 s | 104.1 s | 60.2 s | 97.2 s |
+
+Uploading 289 MB took 7.6 s, so the network is not the bottleneck. Each worker job carries about 18 s of fixed overhead (SSH sessions, the power request, the encoder probe and verification). For a single clip, the handheld beats a CPU-only PC from roughly 2 minutes of footage and never beats a PC with a hardware encoder. Keep single short clips on the PC. The handheld pays off for batches, or when you want the PC free.
 
 Synthetic test media on one home setup. Your numbers depend on source codecs, the network and power limits. Run the same commands on your own files to compare. Details are in the [test log](docs/validation.md).
 
@@ -208,6 +220,9 @@ It adds a second queue (about 10% in the benchmark above), or it takes the whole
 
 **What formats and settings are supported?**
 Input: SDR MP4, MOV, MKV or WebM. Output: H.264 at 8 Mb/s plus AAC. HDR, subtitles, HEVC/AV1 and custom bitrates are not supported yet.
+
+**I edit one-minute shorts. Should I send them to the handheld?**
+Not one at a time. A 60-second clip takes 22 s on a PC with QSV and 45 s on the handheld, including transfer. Send a batch instead, or use the handheld to keep the PC free. See [Single clips](#single-clips).
 
 **Will it overwrite my files?**
 Never. It refuses an existing output name, and originals are not modified.
