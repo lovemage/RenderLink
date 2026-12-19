@@ -109,7 +109,30 @@ def validate(path, spec, expected=None):
     return dict(actual, sha256=sha)
 
 
-def arguments(source, encoder):
+QUALITY = ("share", "high", "master")
+
+
+def rate(encoder, quality):
+    """Rate control per quality. share: 8 Mb/s for uploads and previews. high: constant
+    quality on whichever encoder the machine has. master: libx264 CRF 14, for footage that
+    will be edited again."""
+    if quality == "share":
+        return ["-b:v", "8M"]
+    if quality == "master":
+        if encoder != "libx264":
+            raise ValueError("master quality needs libx264")
+        return ["-crf", "14", "-preset", "slow"]
+    if quality != "high":
+        raise ValueError("Quality must be one of " + ", ".join(QUALITY))
+    return {
+        "libx264": ["-crf", "18", "-preset", "medium"],
+        "h264_qsv": ["-global_quality", "20", "-preset", "slower"],
+        "h264_amf": ["-rc", "cqp", "-qp_i", "18", "-qp_p", "20", "-qp_b", "22", "-quality", "quality"],
+        "h264_nvenc": ["-rc", "vbr", "-cq", "19", "-b:v", "0", "-preset", "p6"],
+    }[encoder]
+
+
+def arguments(source, encoder, quality="high"):
     args = ["-nostdin", "-n", "-v", "error", "-xerror"]
     if source:
         args += [
@@ -145,8 +168,7 @@ def arguments(source, encoder):
         "pad=ceil(iw/2)*2:ceil(ih/2)*2,format=" + fmt,
         "-c:v",
         encoder,
-        "-b:v",
-        "8M",
+        *rate(encoder, quality),
         "-c:a",
         "aac",
         "-b:a",
@@ -217,7 +239,7 @@ def execute(worker, item):
     if item["machine"] == "local":
         part = final.with_name(f".{job}.partial")
         try:
-            run(["ffmpeg", *arguments(source, item["encoder"]), str(part)], 7200)
+            run(["ffmpeg", *arguments(source, item["encoder"], item.get("quality", "high")), str(part)], 7200)
             result = validate(part, spec)
             part.rename(final)
             return dict(result, output=str(final))
@@ -234,7 +256,7 @@ def execute(worker, item):
             worker.copy(source, f"RenderLink/jobs/{job}/input.bin", upload=True)
             script += f"if ((Get-FileHash $src).Hash -ne '{sha}') {{ throw 'Source mismatch' }}\n"
         # Only fixed argument tokens and the probed encoder travel to PowerShell.
-        args = arguments("input.bin" if source else None, item["encoder"])
+        args = arguments("input.bin" if source else None, item["encoder"], item.get("quality", "high"))
         script += (
             "$argv = @("
             + ",".join("'" + s.replace("'", "''") + "'" for s in args)

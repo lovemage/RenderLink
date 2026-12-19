@@ -67,7 +67,7 @@ Replace the example paths with your videos. Use an empty output folder or distin
 
 ## Benchmarks
 
-Four 60-second 1080p60 clips (290 MB each, 40 Mb/s H.264 with AAC), encoded to H.264 8 Mb/s. Wall-clock time for the whole batch, **including** transfer over the LAN, SHA-256 checks and full-decode verification.
+Four 60-second 1080p60 clips (290 MB each, 40 Mb/s H.264 with AAC), encoded to H.264 8 Mb/s (`--quality share`). Wall-clock time for the whole batch, **including** transfer over the LAN, SHA-256 checks and full-decode verification.
 
 | Where it ran | `--target` | Batch time | vs CPU-only |
 |---|---|---:|---:|
@@ -103,7 +103,7 @@ Synthetic test media on one home setup. Your numbers depend on source codecs, th
 | Step | What happens |
 |---|---|
 | **Probe** | Each machine encodes five test frames with QSV, AMF, NVENC and libx264. Only encoders that actually work are offered. Free RAM is measured too. |
-| **Route** | Hardware first, the local PC on ties, files alternate across eligible machines. Offline machines and those under 2 GiB free are skipped. |
+| **Route** | Hardware first, the local PC on ties. The longest files go first, each to the machine with the least total duration so far. Offline machines and those under 2 GiB free are skipped. |
 | **Transfer** | Whole files go to the paired worker over SSH, with a pinned Ed25519 host key and a key restricted to your PC's address. |
 | **Encode** | One queue per machine, running at the same time. One file uses one machine. |
 | **Verify** | The returned MP4 must match its SHA-256, have H.264 video, the expected audio and duration, and decode end to end. |
@@ -115,13 +115,23 @@ Synthetic test media on one home setup. Your numbers depend on source codecs, th
 
 | `--target` | Where each video runs |
 |---|---|
-| `auto` | Skip offline machines or those with under 2 GiB available. Prefer hardware, then local on ties. Alternate files across eligible machines. |
+| `auto` | Skip offline machines or those with under 2 GiB available. Prefer hardware, then local on ties. Balance total duration across eligible machines. |
 | `local` | Only the PC, hardware first, CPU fallback at probe time. No SSH. |
 | `cpu` | Only local libx264. |
 | `gpu` | Only local H.264 hardware, trying QSV, AMF and NVENC in that order. |
 | `worker` | Only the paired Windows worker. Fails if unavailable. |
 
-Input is trusted SDR MP4, MOV, MKV or WebM. Output is 8-bit H.264 at a target 8 Mb/s, with the first audio track as AAC if present.
+Input is trusted SDR MP4, MOV, MKV or WebM. Output is 8-bit H.264, with the first audio track as AAC if present. `--quality` sets the rate control:
+
+| `--quality` | Rate control |
+|---|---|
+| `share` | 8 Mb/s, for previews and quick uploads |
+| `high` (default) | Constant quality on each machine's encoder: libx264 CRF 18, QSV 20, AMF CQP 18/20/22, NVENC CQ 19 |
+| `master` | libx264 CRF 14 `slow` on every machine, for files that will be edited again |
+
+### Render WebGL shots
+
+`renderlink capture <bundle> shots.json --out <folder>` renders frame-exact videos from a static web page, such as a Three.js scene, on the handheld (`--target worker`, the default), on this PC (`local`) or on both (`auto`). Frames go straight from the browser to libx264 at CRF 0–18. See [docs/capture.md](docs/capture.md) for the page contract, and for why the handheld is the default (this PC's browsers drew a colour cast in testing).
 
 ## Use it from your AI assistant
 
@@ -133,7 +143,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-Use an absolute executable path if `renderlink` is not on PATH. The tools are `renderlink_doctor`, `renderlink_plan` and `renderlink_render`. The latter two take `inputs` (absolute file paths), `output_dir` and `target`. Allow the client to use local tools. `auto` and `worker` can send the full input to your paired device, so use `local` for private material. A [Codex skill](skills/renderlink/SKILL.md) is included.
+Use an absolute executable path if `renderlink` is not on PATH. The tools are `renderlink_doctor`, `renderlink_plan`, `renderlink_render` and `renderlink_capture`. Plan and render take `inputs` (absolute file paths), `output_dir`, `target` and `quality`. Capture takes `bundle_dir`, `shots` and `output_dir`, and sends the bundle to the handheld by default. Allow the client to use local tools. `auto` and `worker` can send the full input to your paired device, so use `local` for private material. A [Codex skill](skills/renderlink/SKILL.md) is included.
 
 ## Install with uv
 
@@ -228,7 +238,7 @@ No. One file runs on one machine. A batch of several files is where the second m
 It adds a second queue (about 10% in the benchmark above), or it takes the whole batch with `--target worker` so the PC stays free.
 
 **What formats and settings are supported?**
-Input: SDR MP4, MOV, MKV or WebM. Output: H.264 at 8 Mb/s plus AAC. HDR, subtitles, HEVC/AV1 and custom bitrates are not supported yet.
+Input: SDR MP4, MOV, MKV or WebM. Output: H.264 plus AAC, at `share` (8 Mb/s), `high` (constant quality, the default) or `master` (libx264 CRF 14). HDR, subtitles and HEVC/AV1 are not supported yet.
 
 **I edit one-minute shorts. Should I send them to the handheld?**
 Not one at a time. A 60-second clip takes 22 s on a PC with QSV and 45 s on the handheld, including transfer. Send a batch instead, or use the handheld to keep the PC free. See [Single clips](#single-clips).

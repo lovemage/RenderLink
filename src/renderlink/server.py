@@ -7,6 +7,8 @@ from .cli import batch
 from .scheduler import discover
 
 Target = Literal["auto", "cpu", "gpu", "local", "worker"]
+Quality = Literal["share", "high", "master"]
+CaptureTarget = Literal["worker", "local", "auto"]
 
 
 def checked(path: str):
@@ -33,16 +35,33 @@ def serve():
 
     @server.tool()
     def renderlink_plan(
-        inputs: list[str], output_dir: str, target: Target = "auto"
+        inputs: list[str], output_dir: str, target: Target = "auto", quality: Quality = "high"
     ) -> dict:
         """Preview placement for absolute local video paths. Sends no media. Probes encoders."""
-        return batch([checked(p) for p in inputs], checked(output_dir), target, True)
+        return batch([checked(p) for p in inputs], checked(output_dir), target, True, quality=quality)
 
     @server.tool()
     def renderlink_render(
-        inputs: list[str], output_dir: str, target: Target = "auto"
+        inputs: list[str], output_dir: str, target: Target = "auto", quality: Quality = "high"
     ) -> dict:
-        """Encode approved files to new H.264 MP4 files. Auto/worker can send media over SSH. Use local for private files. Check ok and per-job errors."""
-        return batch([checked(p) for p in inputs], checked(output_dir), target)
+        """Encode approved files to new H.264 MP4 files. quality: share = 8 Mb/s, high = constant quality, master = libx264 CRF 14. Auto/worker can send media over SSH. Use local for private files. Check ok and per-job errors."""
+        return batch([checked(p) for p in inputs], checked(output_dir), target, quality=quality)
+
+    @server.tool()
+    def renderlink_capture(
+        bundle_dir: str,
+        shots: list[dict],
+        output_dir: str,
+        target: CaptureTarget = "worker",
+        crf: int = 12,
+        preset: str = "medium",
+        plan: bool = False,
+    ) -> dict:
+        """Render WebGL shots from a static page bundle (index.html that follows docs/capture.md) to H.264 MP4.
+        shots: [{"name": "a.mp4", "params": {"key": "value"}, "cost": 1}]. worker (default) renders on the handheld,
+        which sends the bundle there; local and auto also use this PC's browser. Check ok and per-shot errors."""
+        from .capture import capture
+
+        return capture(checked(bundle_dir), shots, checked(output_dir), target, crf, preset, plan)
 
     server.run(transport="stdio")
