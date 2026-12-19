@@ -133,5 +133,40 @@ class Retrieval(unittest.TestCase):
             self.assertEqual(final.read_bytes(), b"original")
 
 
+
+class Quality(unittest.TestCase):
+    def test_rate_per_quality(self):
+        self.assertEqual(jobs.rate("h264_amf", "share"), ["-b:v", "8M"])
+        self.assertIn("-global_quality", jobs.rate("h264_qsv", "high"))
+        self.assertIn("-crf", jobs.rate("libx264", "master"))
+        for bad in (("h264_qsv", "master"), ("libx264", "best")):
+            with self.assertRaises(ValueError):
+                jobs.rate(*bad)
+        args = jobs.arguments(None, "h264_amf", "high")
+        self.assertNotIn("8M", args)
+
+    def test_master_routes_to_cpu(self):
+        self.assertEqual(
+            scheduler.routes(NODES, "auto", "master"),
+            [("local", "libx264"), ("worker", "libx264")],
+        )
+
+    def test_longest_first_balancing(self):
+        durations = iter([60, 10, 10, 10, 30])
+        with (
+            patch.object(cli, "discover", return_value=(None, NODES)),
+            patch.object(cli, "media", side_effect=lambda p: {"duration": next(durations)}),
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            paths = [Path(tmp) / f"{x}.mov" for x in range(5)]
+            for p in paths:
+                p.touch()
+            plan = cli.batch(paths, tmp, plan=True)
+            load = {}
+            for job in plan["jobs"]:
+                load[job["machine"]] = load.get(job["machine"], 0) + job["duration"]
+                self.assertEqual(job["quality"], "high")
+            self.assertEqual(load, {"local": 60, "worker": 60})
+
 if __name__ == "__main__":
     unittest.main()

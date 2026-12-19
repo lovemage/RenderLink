@@ -8,12 +8,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .awake import awake
-from .jobs import execute, fetch, media
+from .jobs import QUALITY, execute, fetch, media
 from .scheduler import TARGETS, discover, routes
 from .transport import Worker
 
 
-def batch(inputs, output, target="auto", plan=False, smoke=False):
+def batch(inputs, output, target="auto", plan=False, smoke=False, quality="high"):
+    if quality not in QUALITY:
+        raise ValueError("Quality must be one of " + ", ".join(QUALITY))
     if not smoke and not inputs:
         raise ValueError("Supply at least one video")
     folder = Path(output).resolve()
@@ -33,11 +35,15 @@ def batch(inputs, output, target="auto", plan=False, smoke=False):
         spec = media(src) if src else {"smoke": True, "duration": 10, "audio": True}
         items.append(dict(input=str(src) if src else None, output=str(final), **spec))
     worker, nodes = discover(target)
-    choices = routes(nodes, target)
-    for i, item in enumerate(items):
-        machine, enc = choices[i % len(choices)]
-        item.update(machine=machine, encoder=enc)
-    report = {"nodes": nodes, "jobs": items}
+    choices = routes(nodes, target, quality)
+    # Longest first, each to the machine with the least work so far (by duration, then count).
+    load = {m: [0.0, 0] for m, _ in choices}
+    for item in sorted(items, key=lambda j: -float(j.get("duration") or 0)):
+        machine, enc = min(choices, key=lambda c: tuple(load[c[0]]))
+        load[machine][0] += float(item.get("duration") or 0)
+        load[machine][1] += 1
+        item.update(machine=machine, encoder=enc, quality=quality)
+    report = {"nodes": nodes, "quality": quality, "jobs": items}
     if plan:
         return report
 
@@ -86,12 +92,23 @@ def main():
     sub.add_parser("fetch").add_argument("job")
     pair = sub.add_parser("pair")
     pair.add_argument("host")
+    cap = sub.add_parser("capture", help="render WebGL shots from a static page bundle")
+    cap.add_argument("bundle", help="folder with index.html that follows docs/capture.md")
+    cap.add_argument("shots", help='JSON file: [{"name": "a.mp4", "params": {...}, "cost": 1}]')
+    cap.add_argument("--target", choices=("auto", "local", "worker"), default="worker",
+                     help="worker (default): the handheld renders; local and auto also use this PC's browser")
+    cap.add_argument("--out", default="output")
+    cap.add_argument("--crf", type=int, default=12)
+    cap.add_argument("--preset", default="medium")
+    cap.add_argument("--plan", action="store_true")
     for name in ("plan", "render", "smoke"):
         cmd = sub.add_parser(name)
         if name != "smoke":
             cmd.add_argument("inputs", nargs="+")
         cmd.add_argument("--target", choices=TARGETS, default="auto")
         cmd.add_argument("--out", default="output")
+        cmd.add_argument("--quality", choices=QUALITY, default="high",
+                         help="share: 8 Mb/s; high: constant quality (default); master: libx264 CRF 14")
     if len(sys.argv) == 1 and getattr(sys, "frozen", False):
         sys.argv.append("setup")
     args = parser.parse_args()
@@ -111,6 +128,11 @@ def main():
             return 0
         if args.action == "doctor":
             data = discover()[1]
+        elif args.action == "capture":
+            from .capture import capture
+
+            shots = json.loads(Path(args.shots).read_text(encoding="utf-8-sig"))
+            data = capture(args.bundle, shots, args.out, args.target, args.crf, args.preset, args.plan)
         elif args.action == "fetch":
             worker = Worker.configured()
             if worker is None:
@@ -124,6 +146,7 @@ def main():
                 args.target,
                 args.action == "plan",
                 args.action == "smoke",
+                args.quality,
             )
         print(json.dumps(data, indent=2))
         return 0 if data.get("ok", True) else 1

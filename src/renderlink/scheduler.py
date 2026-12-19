@@ -40,7 +40,7 @@ def discover(target="auto"):
     return worker, {"local": local, "worker": remote}
 
 
-def routes(nodes, target):
+def routes(nodes, target, quality="high"):
     choices = []
     for name, node in nodes.items():
         if not node or (target == "worker" and name != "worker"):
@@ -52,6 +52,7 @@ def routes(nodes, target):
             for e in node["encoders"]
             if (target != "cpu" or e == "libx264")
             and (target != "gpu" or e != "libx264")
+            and (quality != "master" or e == "libx264")
         ]
         if not encoders or (target == "auto" and node["free_gib"] < 2):
             continue
