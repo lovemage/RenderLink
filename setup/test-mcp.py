@@ -22,6 +22,7 @@ async def main():
             "renderlink_plan",
             "renderlink_render",
             "renderlink_doctor",
+            "renderlink_capture",
         }
         info = await session.call_tool("renderlink_doctor", {})
         print(info.content[0].text)
