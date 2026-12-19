@@ -67,7 +67,7 @@ renderlink render A.mov B.mp4 --out exports         # 인코딩, 회수, 검증
 
 ## 벤치마크
 
-60초 1080p60 영상 4편(각 290 MB, 40 Mb/s H.264+AAC)을 H.264 8 Mb/s로 변환했습니다. LAN 전송, SHA-256 대조, 전체 디코딩 검증을 **포함한** 작업 전체의 실제 소요 시간입니다.
+60초 1080p60 영상 4편(각 290 MB, 40 Mb/s H.264+AAC)을 H.264 8 Mb/s(`--quality share`)로 변환했습니다. LAN 전송, SHA-256 대조, 전체 디코딩 검증을 **포함한** 작업 전체의 실제 소요 시간입니다.
 
 | 실행 위치 | `--target` | 소요 시간 | CPU만 사용 대비 |
 |---|---|---:|---:|
@@ -103,7 +103,7 @@ renderlink render A.mov B.mp4 --out exports         # 인코딩, 회수, 검증
 | 단계 | 하는 일 |
 |---|---|
 | **탐지** | 기기마다 QSV, AMF, NVENC, libx264로 테스트 프레임 5장을 실제로 인코딩하고, 작동한 인코더만 사용합니다. 사용 가능한 RAM도 측정합니다. |
-| **배분** | 하드웨어 우선, 조건이 같으면 메인 PC 우선이며 여러 파일을 사용 가능한 기기에 번갈아 배정합니다. 오프라인이거나 RAM이 2 GiB 미만인 기기는 제외합니다. |
+| **배분** | 하드웨어 우선, 조건이 같으면 메인 PC 우선입니다. 긴 파일부터, 그 시점에 총 길이가 가장 짧은 기기에 배정합니다. 오프라인이거나 RAM이 2 GiB 미만인 기기는 제외합니다. |
 | **전송** | 파일 전체를 SSH로 페어링된 워커에 보냅니다. 호스트 키는 Ed25519로 고정되고, 로그인 키는 메인 PC 주소에서만 쓸 수 있습니다. |
 | **인코딩** | 기기마다 큐 하나씩 동시에 실행합니다. 영상 한 편은 기기 한 대가 처리합니다. |
 | **검증** | 돌아온 MP4가 SHA-256과 일치하고, H.264 영상과 예상한 오디오·길이를 갖추고, 끝까지 디코딩되는지 확인합니다. |
@@ -115,13 +115,23 @@ renderlink render A.mov B.mp4 --out exports         # 인코딩, 회수, 검증
 
 | `--target` | 영상별 작업 배분 |
 |---|---|
-| `auto` | 오프라인이거나 사용 가능한 RAM이 2 GiB 미만인 기기는 제외합니다. 하드웨어 인코더를 우선하고 조건이 같으면 메인 PC부터 번갈아 배정합니다. |
+| `auto` | 오프라인이거나 사용 가능한 RAM이 2 GiB 미만인 기기는 제외합니다. 하드웨어 인코더를 우선하고 조건이 같으면 메인 PC를 우선하며, 기기마다 총 길이가 비슷해지도록 배정합니다. |
 | `local` | SSH 연결 없이 메인 PC에서 처리합니다. 하드웨어가 감지되지 않으면 CPU를 사용합니다. |
 | `cpu` | 메인 PC의 libx264만 사용합니다. |
 | `gpu` | 메인 PC의 QSV, AMF, NVENC 순서로 선택합니다. |
 | `worker` | 페어링한 휴대용 PC만 사용합니다. 연결할 수 없으면 실패합니다. |
 
-신뢰하는 SDR MP4, MOV, MKV, WebM을 입력하면 8비트 H.264, 목표 8 Mb/s로 출력합니다. 오디오가 있으면 첫 트랙을 AAC로 변환합니다.
+신뢰하는 SDR MP4, MOV, MKV, WebM을 입력하면 8비트 H.264로 출력합니다. 오디오가 있으면 첫 트랙을 AAC로 변환합니다. `--quality`로 레이트 컨트롤을 고릅니다.
+
+| `--quality` | 레이트 컨트롤 |
+|---|---|
+| `share` | 8 Mb/s, 미리보기와 빠른 업로드용 |
+| `high`(기본값) | 기기별 인코더의 고정 품질: libx264 CRF 18, QSV 20, AMF CQP 18/20/22, NVENC CQ 19 |
+| `master` | 모든 기기에서 libx264 CRF 14 `slow`, 다시 편집할 파일용 |
+
+### WebGL 장면 렌더링
+
+`renderlink capture <bundle> shots.json --out <folder>`는 Three.js 장면 같은 정적 웹 페이지를 프레임 단위로 정확하게 영상으로 만듭니다. 휴대용 PC(`--target worker`, 기본값), 이 PC(`local`), 또는 두 기기 모두(`auto`)에서 실행할 수 있습니다. 프레임은 브라우저에서 바로 libx264(CRF 0–18)로 들어갑니다. 페이지 규격과 휴대용 PC가 기본값인 이유(테스트에서 이 PC의 브라우저 렌더링에 색이 틀어짐)는 [docs/capture.md](docs/capture.md)를 참고하세요.
 
 ## AI 어시스턴트에서 사용하기
 
@@ -133,7 +143,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-`renderlink`가 PATH에 없으면 실행 파일의 절대 경로를 지정하세요. `renderlink_doctor`, `renderlink_plan`, `renderlink_render`를 사용할 수 있습니다. 뒤의 두 도구는 절대 경로 목록 `inputs`, `output_dir`, `target`을 받습니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있으므로, 외부로 보낼 수 없는 영상은 `local`을 선택하세요. [Codex skill](skills/renderlink/SKILL.md)도 함께 제공합니다.
+`renderlink`가 PATH에 없으면 실행 파일의 절대 경로를 지정하세요. `renderlink_doctor`, `renderlink_plan`, `renderlink_render`, `renderlink_capture`를 사용할 수 있습니다. plan과 render는 절대 경로 목록 `inputs`, `output_dir`, `target`, `quality`를 받습니다. capture는 `bundle_dir`, `shots`, `output_dir`를 받으며 기본적으로 페이지 폴더를 휴대용 PC로 보냅니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있으므로, 외부로 보낼 수 없는 영상은 `local`을 선택하세요. [Codex skill](skills/renderlink/SKILL.md)도 함께 제공합니다.
 
 ## uv로 설치
 
@@ -228,7 +238,7 @@ SSH에는 Windows Hello PIN과 별개인 전용 계정 암호가 필요합니다
 큐가 하나 더 생기거나(위 벤치마크에서 약 10%), `--target worker`로 작업 전체를 맡겨 메인 PC를 비워 둘 수 있습니다.
 
 **어떤 형식과 설정을 지원하나요?**
-입력: SDR MP4, MOV, MKV, WebM. 출력: H.264 8 Mb/s+AAC. HDR, 자막, HEVC/AV1, 비트레이트 지정은 아직 지원하지 않습니다.
+입력: SDR MP4, MOV, MKV, WebM. 출력: H.264+AAC, `share`(8 Mb/s), `high`(고정 품질, 기본값), `master`(libx264 CRF 14) 중에서 고릅니다. HDR, 자막, HEVC/AV1은 아직 지원하지 않습니다.
 
 **1분 정도의 쇼츠를 자주 만드는데 휴대용 PC에 맡겨야 하나요?**
 한 편씩이라면 필요 없습니다. 60초 영상은 QSV가 있는 메인 PC에서 22초, 휴대용 PC에서는 전송을 포함해 45초가 걸립니다. 여러 편을 한꺼번에 맡기거나 메인 PC를 비워 두고 싶을 때 사용하세요. [영상 한 편씩](#영상-한-편씩)을 참고하세요.

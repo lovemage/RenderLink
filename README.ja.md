@@ -67,7 +67,7 @@ renderlink render A.mov B.mp4 --out exports         # 変換・回収・検証
 
 ## ベンチマーク
 
-60 秒の 1080p60 動画 4 本（各 290 MB、40 Mb/s H.264＋AAC）を H.264 8 Mb/s に変換。LAN 転送、SHA-256 照合、全編デコードによる検証を**含めた**、バッチ全体の実時間です。
+60 秒の 1080p60 動画 4 本（各 290 MB、40 Mb/s H.264＋AAC）を H.264 8 Mb/s（`--quality share`）に変換。LAN 転送、SHA-256 照合、全編デコードによる検証を**含めた**、バッチ全体の実時間です。
 
 | 実行先 | `--target` | 所要時間 | CPU のみとの比較 |
 |---|---|---:|---:|
@@ -103,7 +103,7 @@ renderlink render A.mov B.mp4 --out exports         # 変換・回収・検証
 | 手順 | 内容 |
 |---|---|
 | **検出** | 各マシンで QSV、AMF、NVENC、libx264 を使って 5 フレームを実際にエンコードし、動作したエンコーダーだけを使います。空き RAM も測定します。 |
-| **割り当て** | ハードウェア優先、同条件ならメイン PC。複数のファイルを使えるマシンに交互に割り当てます。オフラインや空き RAM 2 GiB 未満のマシンは除外します。 |
+| **割り当て** | ハードウェア優先、同条件ならメイン PC。長いファイルから順に、その時点で合計時間が最も短いマシンに割り当てます。オフラインや空き RAM 2 GiB 未満のマシンは除外します。 |
 | **転送** | ファイル全体を SSH でペアリング済みのワーカーに送ります。ホスト鍵は Ed25519 で固定し、ログイン鍵はメイン PC のアドレスからのみ使えます。 |
 | **変換** | マシンごとに 1 つのキューを同時に実行します。1 本の動画は 1 台で処理します。 |
 | **検証** | 戻ってきた MP4 が SHA-256 と一致し、H.264 の映像、想定どおりの音声と長さを持ち、最後までデコードできることを確認します。 |
@@ -115,13 +115,23 @@ renderlink render A.mov B.mp4 --out exports         # 変換・回収・検証
 
 | `--target` | 動画の割り当て |
 |---|---|
-| `auto` | オフラインまたは空き RAM が 2 GiB 未満の端末を除外します。ハードウェアを優先し、同条件ならメイン PC から順番に振り分けます。 |
+| `auto` | オフラインまたは空き RAM が 2 GiB 未満の端末を除外します。ハードウェアを優先し、同条件ならメイン PC。各マシンの合計時間がそろうように振り分けます。 |
 | `local` | メイン PC のみ。検出時にハードウェアが使えなければ CPU に切り替えます。SSH 接続は行いません。 |
 | `cpu` | メイン PC の libx264。 |
 | `gpu` | メイン PC の QSV、AMF、NVENC の順に選択。 |
 | `worker` | ペアリングした携帯型 PC のみ。接続できない場合は失敗します。 |
 
-入力は信頼できる SDR の MP4、MOV、MKV、WebM。出力は 8 ビット H.264、目標 8 Mb/s、音声があれば最初のトラックを AAC にします。
+入力は信頼できる SDR の MP4、MOV、MKV、WebM。出力は 8 ビット H.264、音声があれば最初のトラックを AAC にします。レート制御は `--quality` で選びます。
+
+| `--quality` | レート制御 |
+|---|---|
+| `share` | 8 Mb/s。プレビューや手早いアップロード向け |
+| `high`（既定） | 各マシンのエンコーダーで固定品質：libx264 CRF 18、QSV 20、AMF CQP 18/20/22、NVENC CQ 19 |
+| `master` | すべてのマシンで libx264 CRF 14 `slow`。あとで再編集するファイル向け |
+
+### WebGL ショットのレンダリング
+
+`renderlink capture <bundle> shots.json --out <folder>` は、Three.js シーンなどの静的な Web ページをフレーム単位で正確に動画にします。携帯型 PC（`--target worker`、既定）、この PC（`local`）、両方（`auto`）で実行できます。フレームはブラウザーから直接 libx264（CRF 0–18）に送られます。ページの仕様と、携帯型 PC が既定である理由（テストではこの PC のブラウザーの描画に色かぶりが出た）は [docs/capture.md](docs/capture.md) を参照してください。
 
 ## AI アシスタントから使う
 
@@ -133,7 +143,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-`renderlink` が PATH にない場合は実行ファイルの絶対パスを指定します。`renderlink_doctor`、`renderlink_plan`、`renderlink_render` が使えます。後者 2 つは絶対パスの配列 `inputs`、`output_dir`、`target` を取ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。[Codex skill](skills/renderlink/SKILL.md) も同梱しています。
+`renderlink` が PATH にない場合は実行ファイルの絶対パスを指定します。`renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture` が使えます。plan と render は絶対パスの配列 `inputs`、`output_dir`、`target`、`quality` を取ります。capture は `bundle_dir`、`shots`、`output_dir` を取り、既定ではページ一式を携帯型 PC に送ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。[Codex skill](skills/renderlink/SKILL.md) も同梱しています。
 
 ## uv でインストール
 
@@ -228,7 +238,7 @@ SSH には Windows Hello の PIN と別の専用パスワードを使います�
 キューが 1 本増えます（上のベンチマークでは約 10%）。または `--target worker` でバッチ全体を任せ、メイン PC を空けておけます。
 
 **対応している形式と設定は？**
-入力：SDR の MP4、MOV、MKV、WebM。出力：H.264 8 Mb/s＋AAC。HDR、字幕、HEVC/AV1、ビットレートの指定には未対応です。
+入力：SDR の MP4、MOV、MKV、WebM。出力：H.264＋AAC。`share`（8 Mb/s）、`high`（固定品質、既定）、`master`（libx264 CRF 14）から選べます。HDR、字幕、HEVC/AV1 には未対応です。
 
 **1 分ほどのショート動画をよく作ります。携帯型 PC に任せるべきですか？**
 1 本ずつなら不要です。60 秒の動画は QSV のあるメイン PC で 22 秒、携帯型 PC では転送込みで 45 秒かかります。まとめて任せるか、メイン PC を空けたいときに使ってください。[単体の動画](#単体の動画)を参照してください。

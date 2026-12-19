@@ -67,7 +67,7 @@ renderlink render A.mov B.mp4 --out exports         # 轉檔、取回、驗證
 
 ## 實測數據
 
-4 支 60 秒 1080p60 影片（每支 290 MB，40 Mb/s H.264＋AAC），轉成 H.264 8 Mb/s。以下是整批完成的實際時間，**已包含**區網傳輸、SHA-256 核對和完整解碼驗證。
+4 支 60 秒 1080p60 影片（每支 290 MB，40 Mb/s H.264＋AAC），轉成 H.264 8 Mb/s（`--quality share`）。以下是整批完成的實際時間，**已包含**區網傳輸、SHA-256 核對和完整解碼驗證。
 
 | 在哪裡轉 | `--target` | 整批耗時 | 對比只用 CPU |
 |---|---|---:|---:|
@@ -103,7 +103,7 @@ renderlink render A.mov B.mp4 --out exports         # 轉檔、取回、驗證
 | 步驟 | 做了什麼 |
 |---|---|
 | **偵測** | 每台裝置用 QSV、AMF、NVENC 和 libx264 實際編碼 5 張測試畫面，只採用真的能跑的編碼器，同時量測可用 RAM。 |
-| **分派** | 硬體編碼優先，同級優先本機，多支影片輪流分給可用的裝置。離線或可用 RAM 少於 2 GiB 的裝置會被略過。 |
+| **分派** | 硬體編碼優先，同級優先本機。長的影片先分，每支交給目前累計總長度最少的裝置。離線或可用 RAM 少於 2 GiB 的裝置會被略過。 |
 | **傳輸** | 整支影片透過 SSH 傳給已配對的掌機。主機金鑰固定為 Ed25519，登入金鑰只允許你主機的 IP 使用。 |
 | **轉檔** | 每台裝置一條佇列，同時進行。一支影片只由一台處理。 |
 | **驗證** | 收回的 MP4 必須符合 SHA-256，影像是 H.264，音訊和長度正確，並且能從頭到尾完整解碼。 |
@@ -115,13 +115,23 @@ renderlink render A.mov B.mp4 --out exports         # 轉檔、取回、驗證
 
 | `--target` | 影片分派方式 |
 |---|---|
-| `auto` | 略過離線或可用 RAM 少於 2 GiB 的裝置。硬體編碼優先，同級優先本機，多支影片輪流分配。 |
+| `auto` | 略過離線或可用 RAM 少於 2 GiB 的裝置。硬體編碼優先，同級優先本機，讓各裝置分到的總長度差不多。 |
 | `local` | 只用本機，不連 SSH。優先使用硬體，偵測不到時用 CPU。 |
 | `cpu` | 指定本機 CPU 的 libx264。 |
 | `gpu` | 指定本機硬體編碼，依序選 QSV、AMF、NVENC。 |
 | `worker` | 只交給已配對的掌機，連不上就回報失敗。 |
 
-支援可信任的 SDR MP4、MOV、MKV、WebM。輸出 8 位元 H.264，目標 8 Mb/s，有音訊時將第一條音軌轉為 AAC。
+支援可信任的 SDR MP4、MOV、MKV、WebM。輸出 8 位元 H.264，有音訊時將第一條音軌轉為 AAC。`--quality` 決定碼率控制：
+
+| `--quality` | 碼率控制 |
+|---|---|
+| `share` | 8 Mb/s，適合預覽和快速上傳 |
+| `high`（預設） | 各裝置編碼器用固定畫質：libx264 CRF 18、QSV 20、AMF CQP 18/20/22、NVENC CQ 19 |
+| `master` | 每台都用 libx264 CRF 14 `slow`，適合之後還要再剪輯的檔案 |
+
+### 渲染 WebGL 鏡頭
+
+`renderlink capture <bundle> shots.json --out <folder>` 會把靜態網頁（例如 Three.js 場景）逐格渲染成影片，可以在掌機（`--target worker`，預設）、這台電腦（`local`）或兩台一起（`auto`）跑。畫面直接從瀏覽器送進 libx264，CRF 0–18。網頁要符合的格式，以及為什麼預設交給掌機（測試時這台電腦的瀏覽器渲出來會偏色），請看 [docs/capture.md](docs/capture.md)。
 
 ## 交給 AI 助理
 
@@ -133,7 +143,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-`renderlink` 不在 PATH 時，請改用執行檔的完整路徑。AI 可呼叫 `renderlink_doctor`、`renderlink_plan`、`renderlink_render`，後兩者接受 `inputs` 絕對路徑清單、`output_dir` 和 `target`。請允許用戶端使用本機工具。`auto` 和 `worker` 可能把整支來源檔傳到已配對的掌機，素材需留在主機時請選 `local`。另附 [Codex skill](skills/renderlink/SKILL.md)。
+`renderlink` 不在 PATH 時，請改用執行檔的完整路徑。AI 可呼叫 `renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture`。plan 和 render 接受 `inputs` 絕對路徑清單、`output_dir`、`target` 和 `quality`。capture 接受 `bundle_dir`、`shots` 和 `output_dir`，預設把網頁資料夾送到掌機。請允許用戶端使用本機工具。`auto` 和 `worker` 可能把整支來源檔傳到已配對的掌機，素材需留在主機時請選 `local`。另附 [Codex skill](skills/renderlink/SKILL.md)。
 
 ## 用 uv 安裝
 
@@ -228,7 +238,7 @@ SSH 使用專用帳號密碼，Windows Hello PIN 只用於裝置登入。
 可以多一條佇列（上面的實測快約 10%），或用 `--target worker` 把整批交給掌機，主機空出來做別的事。
 
 **支援哪些格式和設定？**
-輸入：SDR 的 MP4、MOV、MKV、WebM。輸出：H.264 8 Mb/s＋AAC。目前還不支援 HDR、字幕、HEVC/AV1 和自訂位元率。
+輸入：SDR 的 MP4、MOV、MKV、WebM。輸出：H.264＋AAC，可選 `share`（8 Mb/s）、`high`（固定畫質，預設）或 `master`（libx264 CRF 14）。目前還不支援 HDR、字幕和 HEVC/AV1。
 
 **我常剪一分鐘的短片，要交給掌機嗎？**
 一次一支的話不用。60 秒的片在有 QSV 的主機上 22 秒完成，交給掌機含傳輸要 45 秒。一次丟一批，或想讓主機空出來時再交給掌機。詳見[單支影片](#單支影片)。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "renderlink"
-version = "0.1.1"
+version = "0.2.0"
 description = "Turn a spare Windows PC or handheld into a video encoder. Route FFmpeg jobs over SSH, with MCP tools for Claude Code, Codex and Gemini CLI."
 readme = "README.md"
 license = "MIT"
