@@ -133,6 +133,10 @@ renderlink render A.mov B.mp4 --out exports         # 转码、取回、校验
 
 `renderlink capture <bundle> shots.json --out <folder>` 会把静态网页（例如 Three.js 场景）逐帧渲染成视频，可以在掌机（`--target worker`，默认）、这台电脑（`local`）或两台一起（`auto`）运行。画面直接从浏览器送进 libx264，CRF 0–18。网页需要遵循的格式，以及为什么默认交给掌机（测试时这台电脑的浏览器渲染出来会偏色），请看 [docs/capture.md](docs/capture.md)。
 
+### 渲染 HyperFrames 项目
+
+`renderlink hyperframes <项目文件夹> -o out.mp4` 使用 HyperFrames 自带的分布式渲染，把项目切成多段，由这台电脑和掌机一起计算（默认 `--target auto`），最后在这台电脑上合并成一个视频。两台使用相同版本的 Node、producer 和 headless 浏览器（掌机第一次使用时自动安装，每种工具只保留最近使用的 2 个版本）；FFmpeg 必须与这台电脑相同，配对时已经设置好，这个命令只做比对。每段都用软件绘图计算，两台算出的画面非常接近。详见 [docs/hyperframes.md](docs/hyperframes.md)。
+
 ## 交给 AI 助手
 
 选项 **3** 会为检测到的客户端注册本地 stdio MCP 服务器。手动注册的命令如下：
@@ -143,7 +147,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-如果 `renderlink` 不在 PATH 中，请改用可执行文件的完整路径。AI 可以调用 `renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture`。plan 和 render 接受 `inputs` 绝对路径列表、`output_dir`、`target` 和 `quality`。capture 接受 `bundle_dir`、`shots` 和 `output_dir`，默认把网页文件夹发送到掌机。请允许客户端使用本地工具。`auto` 和 `worker` 可能会把整个源文件传到已配对的掌机，素材需要留在主机上时请选 `local`。另附 [Codex skill](skills/renderlink/SKILL.md)。
+如果 `renderlink` 不在 PATH 中，请改用可执行文件的完整路径。AI 可以调用 `renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture`、`renderlink_hyperframes`。plan 和 render 接受 `inputs` 绝对路径列表、`output_dir`、`target` 和 `quality`。capture 接受 `bundle_dir`、`shots` 和 `output_dir`，默认把网页文件夹发送到掌机。请允许客户端使用本地工具。`auto` 和 `worker` 可能会把整个源文件传到已配对的掌机，素材需要留在主机上时请选 `local`。另附 [Codex skill](skills/renderlink/SKILL.md)。
 
 ## 用 uv 安装
 

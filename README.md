@@ -133,6 +133,10 @@ Input is trusted SDR MP4, MOV, MKV or WebM. Output is 8-bit H.264, with the firs
 
 `renderlink capture <bundle> shots.json --out <folder>` renders frame-exact videos from a static web page, such as a Three.js scene, on the handheld (`--target worker`, the default), on this PC (`local`) or on both (`auto`). Frames go straight from the browser to libx264 at CRF 0–18. See [docs/capture.md](docs/capture.md) for the page contract, and for why the handheld is the default (this PC's browsers drew a colour cast in testing).
 
+### Render HyperFrames projects
+
+`renderlink hyperframes <project> -o out.mp4` renders a HyperFrames project on this PC and the handheld together (`--target auto`, the default), splitting it into chunks with HyperFrames' own distributed renderer and joining them on this PC. Both machines run the same Node, producer and headless shell builds (the handheld gets them on first use, and only the 2 most recently used versions of each are kept; FFmpeg must already match, as pairing sets up), and chunks use software GL, so the two machines' frames match closely. See [docs/hyperframes.md](docs/hyperframes.md).
+
 ## Use it from your AI assistant
 
 Option **3** registers the local stdio MCP server with the clients it finds. To do it by hand:
@@ -143,7 +147,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-Use an absolute executable path if `renderlink` is not on PATH. The tools are `renderlink_doctor`, `renderlink_plan`, `renderlink_render` and `renderlink_capture`. Plan and render take `inputs` (absolute file paths), `output_dir`, `target` and `quality`. Capture takes `bundle_dir`, `shots` and `output_dir`, and sends the bundle to the handheld by default. Allow the client to use local tools. `auto` and `worker` can send the full input to your paired device, so use `local` for private material. A [Codex skill](skills/renderlink/SKILL.md) is included.
+Use an absolute executable path if `renderlink` is not on PATH. The tools are `renderlink_doctor`, `renderlink_plan`, `renderlink_render`, `renderlink_capture` and `renderlink_hyperframes`. Plan and render take `inputs` (absolute file paths), `output_dir`, `target` and `quality`. Capture takes `bundle_dir`, `shots` and `output_dir`, and sends the bundle to the handheld by default. Allow the client to use local tools. `auto` and `worker` can send the full input to your paired device, so use `local` for private material. A [Codex skill](skills/renderlink/SKILL.md) is included.
 
 ## Install with uv
 

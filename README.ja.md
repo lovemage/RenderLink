@@ -133,6 +133,10 @@ renderlink render A.mov B.mp4 --out exports         # 変換・回収・検証
 
 `renderlink capture <bundle> shots.json --out <folder>` は、Three.js シーンなどの静的な Web ページをフレーム単位で正確に動画にします。携帯型 PC（`--target worker`、既定）、この PC（`local`）、両方（`auto`）で実行できます。フレームはブラウザーから直接 libx264（CRF 0–18）に送られます。ページの仕様と、携帯型 PC が既定である理由（テストではこの PC のブラウザーの描画に色かぶりが出た）は [docs/capture.md](docs/capture.md) を参照してください。
 
+### HyperFrames プロジェクトをレンダリング
+
+`renderlink hyperframes <プロジェクト> -o out.mp4` は HyperFrames 自体の分散レンダラーでプロジェクトをチャンクに分け、この PC と携帯型 PC で同時にレンダリングし（既定は `--target auto`）、この PC で 1 本の動画に結合します。両方のマシンで同じ Node、producer、ヘッドレスブラウザーのビルドを使います（携帯型 PC には初回に自動でインストールされ、各ツールは直近に使った 2 バージョンだけを残します）。FFmpeg はペアリング時に揃えたものと一致している必要があり、このコマンドは比較のみ行います。チャンクはソフトウェア GL で描画するため、2 台の画面はほぼ一致します。詳しくは [docs/hyperframes.md](docs/hyperframes.md) を参照してください。
+
 ## AI アシスタントから使う
 
 **3** で、見つかったクライアントにローカル stdio MCP サーバーを登録します。手動で登録する場合：
@@ -143,7 +147,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-`renderlink` が PATH にない場合は実行ファイルの絶対パスを指定します。`renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture` が使えます。plan と render は絶対パスの配列 `inputs`、`output_dir`、`target`、`quality` を取ります。capture は `bundle_dir`、`shots`、`output_dir` を取り、既定ではページ一式を携帯型 PC に送ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。[Codex skill](skills/renderlink/SKILL.md) も同梱しています。
+`renderlink` が PATH にない場合は実行ファイルの絶対パスを指定します。`renderlink_doctor`、`renderlink_plan`、`renderlink_render`、`renderlink_capture`、`renderlink_hyperframes` が使えます。plan と render は絶対パスの配列 `inputs`、`output_dir`、`target`、`quality` を取ります。capture は `bundle_dir`、`shots`、`output_dir` を取り、既定ではページ一式を携帯型 PC に送ります。ローカルツールの使用を許可してください。`auto` と `worker` は動画全体を携帯型 PC に送る場合があります。外に出せない素材は `local` を指定します。[Codex skill](skills/renderlink/SKILL.md) も同梱しています。
 
 ## uv でインストール
 

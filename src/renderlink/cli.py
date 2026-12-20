@@ -101,6 +101,16 @@ def main():
     cap.add_argument("--crf", type=int, default=12)
     cap.add_argument("--preset", default="medium")
     cap.add_argument("--plan", action="store_true")
+    hf = sub.add_parser("hyperframes", help="render a HyperFrames project on this PC and the worker together")
+    hf.add_argument("project", help="HyperFrames project folder (index.html with the root composition)")
+    hf.add_argument("-o", "--output", required=True, help="new .mp4 file")
+    hf.add_argument("--target", choices=("auto", "local", "worker"), default="auto",
+                    help="auto (default): both machines take chunks; worker: only the handheld; local: only this PC")
+    hf.add_argument("--quality", choices=("draft", "standard", "high"), default="high")
+    hf.add_argument("--crf", type=int)
+    hf.add_argument("--fps", type=int, help="default: the root composition's data-fps, else 30")
+    hf.add_argument("--chunk-seconds", type=float, default=10)
+    hf.add_argument("--plan", action="store_true")
     for name in ("plan", "render", "smoke"):
         cmd = sub.add_parser(name)
         if name != "smoke":
@@ -133,6 +143,11 @@ def main():
 
             shots = json.loads(Path(args.shots).read_text(encoding="utf-8-sig"))
             data = capture(args.bundle, shots, args.out, args.target, args.crf, args.preset, args.plan)
+        elif args.action == "hyperframes":
+            from .hyperframes import hyperframes
+
+            data = hyperframes(args.project, args.output, args.target, args.quality, args.crf, args.fps,
+                               args.chunk_seconds, args.plan)
         elif args.action == "fetch":
             worker = Worker.configured()
             if worker is None:

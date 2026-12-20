@@ -133,6 +133,10 @@ renderlink render A.mov B.mp4 --out exports         # 인코딩, 회수, 검증
 
 `renderlink capture <bundle> shots.json --out <folder>`는 Three.js 장면 같은 정적 웹 페이지를 프레임 단위로 정확하게 영상으로 만듭니다. 휴대용 PC(`--target worker`, 기본값), 이 PC(`local`), 또는 두 기기 모두(`auto`)에서 실행할 수 있습니다. 프레임은 브라우저에서 바로 libx264(CRF 0–18)로 들어갑니다. 페이지 규격과 휴대용 PC가 기본값인 이유(테스트에서 이 PC의 브라우저 렌더링에 색이 틀어짐)는 [docs/capture.md](docs/capture.md)를 참고하세요.
 
+### HyperFrames 프로젝트 렌더링
+
+`renderlink hyperframes <프로젝트> -o out.mp4`는 HyperFrames 자체의 분산 렌더러로 프로젝트를 여러 구간으로 나누어 이 PC와 휴대용 PC가 함께 렌더링하고(기본값 `--target auto`), 이 PC에서 하나의 영상으로 합칩니다. 두 기기는 같은 Node, producer, 헤드리스 브라우저 빌드를 사용합니다(휴대용 PC에는 처음 사용할 때 자동으로 설치되며, 도구마다 최근에 사용한 2개 버전만 남깁니다). FFmpeg는 페어링 때 맞춘 빌드와 같아야 하며, 이 명령은 비교만 합니다. 각 구간은 소프트웨어 GL로 그리므로 두 기기의 화면이 거의 같습니다. 자세한 내용은 [docs/hyperframes.md](docs/hyperframes.md)를 참고하세요.
+
 ## AI 어시스턴트에서 사용하기
 
 **3**을 선택하면 찾은 클라이언트에 로컬 stdio MCP 서버를 등록합니다. 직접 등록하려면:
@@ -143,7 +147,7 @@ codex mcp add renderlink -- renderlink mcp
 gemini mcp add --scope user renderlink renderlink mcp
 ```
 
-`renderlink`가 PATH에 없으면 실행 파일의 절대 경로를 지정하세요. `renderlink_doctor`, `renderlink_plan`, `renderlink_render`, `renderlink_capture`를 사용할 수 있습니다. plan과 render는 절대 경로 목록 `inputs`, `output_dir`, `target`, `quality`를 받습니다. capture는 `bundle_dir`, `shots`, `output_dir`를 받으며 기본적으로 페이지 폴더를 휴대용 PC로 보냅니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있으므로, 외부로 보낼 수 없는 영상은 `local`을 선택하세요. [Codex skill](skills/renderlink/SKILL.md)도 함께 제공합니다.
+`renderlink`가 PATH에 없으면 실행 파일의 절대 경로를 지정하세요. `renderlink_doctor`, `renderlink_plan`, `renderlink_render`, `renderlink_capture`, `renderlink_hyperframes`를 사용할 수 있습니다. plan과 render는 절대 경로 목록 `inputs`, `output_dir`, `target`, `quality`를 받습니다. capture는 `bundle_dir`, `shots`, `output_dir`를 받으며 기본적으로 페이지 폴더를 휴대용 PC로 보냅니다. 클라이언트에 로컬 도구 사용을 허용하세요. `auto`와 `worker`는 원본 전체를 휴대용 PC로 전송할 수 있으므로, 외부로 보낼 수 없는 영상은 `local`을 선택하세요. [Codex skill](skills/renderlink/SKILL.md)도 함께 제공합니다.
 
 ## uv로 설치
 

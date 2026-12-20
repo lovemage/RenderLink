@@ -64,4 +64,23 @@ def serve():
 
         return capture(checked(bundle_dir), shots, checked(output_dir), target, crf, preset, plan)
 
+    @server.tool()
+    def renderlink_hyperframes(
+        project_dir: str,
+        output_file: str,
+        target: CaptureTarget = "auto",
+        quality: Literal["draft", "standard", "high"] = "high",
+        crf: int | None = None,
+        fps: int | None = None,
+        chunk_seconds: float = 10,
+        plan: bool = False,
+    ) -> dict:
+        """Render a HyperFrames project (folder with index.html) to a new MP4, split into chunks that this PC
+        and the handheld render together (auto, default), only the handheld (worker) or only this PC (local).
+        auto/worker send the project to the handheld; use local for private material. Chunks use software GL,
+        so the two machines' frames match closely. Plans over 2 GiB stay on this PC. Check ok, chunks and status."""
+        from .hyperframes import hyperframes
+
+        return hyperframes(checked(project_dir), checked(output_file), target, quality, crf, fps, chunk_seconds, plan)
+
     server.run(transport="stdio")

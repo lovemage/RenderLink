@@ -168,5 +168,167 @@ class Quality(unittest.TestCase):
                 self.assertEqual(job["quality"], "high")
             self.assertEqual(load, {"local": 60, "worker": 60})
 
+
+class HyperFramesPlan(unittest.TestCase):
+    def project(self, tmp, root='<div data-composition-id="main" data-width="1080" data-height="1920" data-fps="60">'):
+        (Path(tmp) / "index.html").write_text(
+            f'<html><body>{root}<div data-composition-id="sub" data-width="10" data-height="10"></div></div></body></html>',
+            encoding="utf-8",
+        )
+        return tmp
+
+    def test_root_settings_come_from_the_first_composition(self):
+        from src.renderlink import hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(hyperframes.root_settings(Path(self.project(tmp))), (1080, 1920, 60))
+            self.project(tmp, '<div data-composition-id="main" data-width="1920" data-height="1080">')
+            self.assertEqual(hyperframes.root_settings(Path(tmp)), (1920, 1080, 30))
+
+    def test_plan_sends_nothing_and_checks_arguments(self):
+        from src.renderlink import hyperframes
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(hyperframes.Worker, "configured", return_value=Mock()),
+        ):
+            self.project(tmp)
+            out = str(Path(tmp) / "out.mp4")
+            plan = hyperframes.hyperframes(tmp, out, plan=True)
+            self.assertEqual(plan["machines"], ["local", "worker"])
+            self.assertEqual(plan["config"]["chunkSize"], 600)
+            self.assertEqual(plan["config"]["fps"], 60)
+            self.assertEqual(hyperframes.hyperframes(tmp, out, "local", plan=True)["machines"], ["local"])
+            for bad in ({"target": "gpu"}, {"quality": "master"}, {"crf": 60}, {"chunk_seconds": 0}):
+                with self.assertRaises(ValueError):
+                    hyperframes.hyperframes(tmp, out, plan=True, **bad)
+            with self.assertRaises(ValueError):
+                hyperframes.hyperframes(tmp, str(Path(tmp) / "out.mov"), plan=True)
+            Path(out).touch()
+            with self.assertRaises(FileExistsError):
+                hyperframes.hyperframes(tmp, out, plan=True)
+            self.assertEqual(list(Path(tmp).glob(".renderlink-hf-*")), [])
+
+
+class HyperFramesSafety(unittest.TestCase):
+    def test_root_settings_read_real_html_attributes(self):
+        from src.renderlink import hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "index.html"
+            page.write_text("<div data-composition-id='m' data-width = '720' data-height='1280' data-fps='60'></div>", encoding="utf-8")
+            self.assertEqual(hyperframes.root_settings(Path(tmp)), (720, 1280, 60))
+            page.write_text('<div data-composition-id="m" data-width="720" data-height="1280" data-fps="fast"></div>', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                hyperframes.root_settings(Path(tmp))
+            page.write_text('<div data-composition-id="m" data-width="720"></div>', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                hyperframes.root_settings(Path(tmp))
+
+    def test_only_a_headless_shell_build_folder_is_sent(self):
+        from src.renderlink import hyperframes
+
+        build = "chrome-headless-shell/win64-158.0.8127.107/chrome-headless-shell-win64/chrome-headless-shell.exe"
+        good = Path.home() / ".cache/hyperframes/chrome" / build
+        self.assertEqual(hyperframes.managed_shell(good), good)
+        for bad in ("C:/Tools/chrome-headless-shell.exe", Path("C:/elsewhere") / build,
+                    Path.home() / ".cache/hyperframes/chrome/chrome-headless-shell/win64-1/chrome-headless-shell-win64/other.exe"):
+            with self.assertRaises(ValueError):
+                hyperframes.managed_shell(bad)
+
+    def test_chunk_ranges_cover_every_frame_once(self):
+        from src.renderlink import hyperframes
+
+        self.assertEqual(hyperframes.chunk_ranges(1462, 300), [(0, 300), (300, 600), (600, 900), (900, 1200), (1200, 1462)])
+
+    def test_a_failing_worker_stops_and_hands_the_chunk_back(self):
+        from src.renderlink import capture, hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            items = [{"index": i, "cost": -i, "range": (i * 10, i * 10 + 10), "part": Path(tmp) / f"{i}.mp4"} for i in range(3)]
+            worker = Mock()
+            worker.shell.side_effect = RuntimeError("ssh exited 255")
+            for others in (True, False):
+                queue = capture.Queue([dict(x) for x in items])
+                status = {}
+                state = hyperframes.chunks_on_worker(worker, "", "base", queue, others, 60, status)
+                self.assertTrue(state.startswith("worker stopped"))
+                self.assertEqual(len(queue.items), 3 if others else 2)
+
+    def test_a_custom_browser_only_stops_the_worker(self):
+        from src.renderlink import hyperframes
+
+        job = {"plan_bytes": 0, "shell": Path("C:/Tools/chrome-headless-shell.exe")}
+        worker = Mock()
+        state = hyperframes.run_worker(worker, job, None, True, 60, {})
+        self.assertTrue(state.startswith("worker unavailable"))
+        worker.shell.assert_not_called()
+        job = {"plan_bytes": 3 << 30, "shell": None}
+        self.assertIn("2 GiB", hyperframes.run_worker(worker, job, None, True, 60, {}))
+
+    def test_only_the_two_most_recent_versions_are_kept(self):
+        import os
+
+        from src.renderlink import hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folders = [Path(tmp) / v for v in ("0.1.0", "0.2.0", "0.3.0", "0.4.0", "0.5.0")]
+            for n, f in enumerate(folders):
+                f.mkdir()
+                os.utime(f, (1000 + n, 1000 + n))
+            # 0.1.0 is in use now (even with the oldest clock), 0.2.0 is leased by another live job.
+            out = hyperframes.prune_local(folders[0], folders, {str(folders[1])})
+            self.assertEqual(sorted(f.name for f in Path(tmp).iterdir()), ["0.1.0", "0.2.0", "0.5.0"])
+            self.assertEqual(sum(x.startswith("removed") for x in out), 2)
+
+    def test_worker_scripts_fit_on_a_command_line(self):
+        from src.renderlink import hyperframes
+
+        worker = Mock()
+        worker.shell.return_value = ""
+        folders = {n: f"v/{n}-0123456789abcdef" for n in hyperframes.NEEDED}
+        hyperframes.prune_worker(worker, folders)
+        hyperframes.lease_worker(worker, hyperframes.HEAD + "$d='x'\n", folders)
+        for call in worker.shell.call_args_list:
+            self.assertLess(len(call.args[0]), 2800)  # Windows caps the encoded command at 8191 characters
+
+    def test_pc_cleanup_touches_only_renderlink_names(self):
+        from src.renderlink import hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp)
+            home = state / "hyperframes"
+            for d in (home / "node" / "node-v26.7.0-win-x64", state / "downloads", home / "0.10.56", home / "jobs" / "w"):
+                d.mkdir(parents=True)
+            (home / "node" / "node-v26.7.0-win-x64.sha256").write_text("x")
+            archive = state / "downloads" / "node-v26.7.0-win-x64.zip"
+            archive.write_text("z")
+            (state / "downloads" / "node-v26.7.0-win-x64.zip.sha256").write_text("x")
+            (home / "0.10.56" / hyperframes.MARKER).write_text("0.10.56")
+            mine = "0" * 32
+            keep = [home / f"notes.old-{mine}", state / "downloads" / f"photo.jpg.old-{mine}", home / "9.9.9"]
+            gone = [home / f"0.9.0.old-{mine}", state / "downloads" / f"node-v26.6.0-win-x64.zip.old-{mine}"]
+            for f in keep + gone:
+                f.write_text("x")
+            with patch.object(hyperframes, "STATE", state), patch.object(hyperframes, "HOME", home):
+                hyperframes.prune_pc(home / "node" / "node-v26.7.0-win-x64", archive, home / "0.10.56", home / "jobs" / "w")
+            self.assertTrue(all(f.exists() for f in keep))
+            self.assertFalse(any(f.exists() for f in gone))
+
+    def test_the_pc_ownership_marker_never_reaches_the_worker(self):
+        import zipfile
+
+        from src.renderlink import hyperframes
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "0.10.56"
+            (src / "node_modules").mkdir(parents=True)
+            (src / "node_modules" / "a.js").write_text("x")
+            (src / hyperframes.MARKER).write_text("0.10.56")
+            archive = hyperframes.zip_folder(src, Path(tmp) / "p.zip", {hyperframes.MARKER})
+            self.assertEqual(zipfile.ZipFile(archive).namelist(), ["node_modules/a.js"])
+            self.assertEqual(hyperframes.zip_totals(archive), (1, 1))
+
+
 if __name__ == "__main__":
     unittest.main()
