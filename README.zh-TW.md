@@ -50,7 +50,7 @@
 
 **2 · 主機。** 雙擊 `renderlink.exe`，選 **1**，記下區網 IPv4。可選擇加入 PATH。停在配對提示，先去設定掌機。
 
-**3 · 掌機。** 以系統管理員身分開啟 `renderlink.exe`，選 **2**。輸入主機 IP，為專用的一般帳號設定兩次密碼。精靈會安裝 OpenSSH Server、設定開機啟動，並新增只允許你主機連線的防火牆規則。保留指紋畫面。
+**3 · 掌機。** 以系統管理員身分開啟 `renderlink.exe`，選 **2**。輸入主機 IP，為專用的一般帳號設定兩次密碼。精靈會安裝 OpenSSH Server、設定開機啟動，並新增只允許你主機連線的防火牆規則。保留指紋畫面。不想把 RenderLink 放到掌機的話，把 [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd) 複製到掌機（例如用 USB 隨身碟），雙擊後在系統管理員權限提示按「是」。它會問同樣的問題、做和選項 **2** 相同的步驟。
 
 **4 · 配對。** 回到主機同意配對，輸入掌機 IPv4，逐字核對**完整的 SHA-256 指紋**。在 SSH 提示輸入新設的 RenderLink 密碼，同意複製獨立版 FFmpeg。掌機平常照舊用原帳號登入。接著選擇要註冊的 AI 工具，之後也可以用選項 **3** 再註冊。
 
@@ -190,7 +190,7 @@ claude mcp add --scope user renderlink -- uvx --from git+https://github.com/love
 
 兩次任務之間，掌機上不會常駐任何 RenderLink 程式。每批影片都是主機透過 SSH 連進來執行，所以掌機只需要 OpenSSH Server 服務；這個服務開機就會啟動，不用有人登入。
 
-- **SSH 要設成開機自動啟動。** 選項 **2** 會幫你設定。掌機的 SSH 若是手動啟動，`renderlink doctor` 會顯示 `warning`。要修正的話，在掌機以系統管理員身分重跑選項 **2**，既有帳號和防火牆規則都會保留。
+- **SSH 要設成開機自動啟動。** 選項 **2** 會幫你設定。掌機的 SSH 若是手動啟動，`renderlink doctor` 會顯示 `warning`。要修正的話，在掌機以系統管理員身分重跑選項 **2**，既有帳號和防火牆規則都會保留。也可以在掌機再雙擊一次 [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd)（見步驟 3）。
 - **睡眠。** RenderLink 沒辦法叫醒睡著的掌機。在選項 **2** 對「接電時永不睡眠」回答 **Y**，或在轉檔前用選項 **4**。用電池時的設定不會被改動。
 - **兩台的 IP 要固定。** 配對綁定掌機的 IP，掌機也只接受來自主機 IP 的金鑰。請在路由器的 DHCP 設定保留這兩個位址。如果其中一個變了，請看[操作指南](docs/guide.md#an-existing-ssh-installation)。
 - **轉檔途中重開機**會中斷那支影片。如果掌機已經先編完，用 `renderlink fetch JOB_ID` 取回；沒編完就重新執行一次任務。

@@ -330,5 +330,14 @@ class HyperFramesSafety(unittest.TestCase):
             self.assertEqual(hyperframes.zip_totals(archive), (1, 1))
 
 
+class HandheldSetupFile(unittest.TestCase):
+    def test_cmd_runs_the_same_steps_as_option_2(self):
+        root = Path(__file__).resolve().parents[1]
+        cmd = (root / "setup" / "handheld-setup.cmd").read_bytes()
+        self.assertTrue(cmd.isascii())
+        body = (root / "src" / "renderlink" / "worker.ps1").read_text(encoding="utf8")
+        self.assertIn(body.replace("\r\n", "\n").strip(), cmd.decode().replace("\r\n", "\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

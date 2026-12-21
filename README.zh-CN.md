@@ -50,7 +50,7 @@
 
 **2 · 主机。** 双击 `renderlink.exe`，选择 **1**，记下局域网 IPv4。可以选择加入 PATH。停在配对提示处，先去设置掌机。
 
-**3 · 掌机。** 以管理员身份运行 `renderlink.exe`，选择 **2**。输入主机 IP，为专用的标准账户设置两次密码。向导会安装 OpenSSH Server、设置开机启动，并添加只允许你的主机连接的防火墙规则。保留指纹画面。
+**3 · 掌机。** 以管理员身份运行 `renderlink.exe`，选择 **2**。输入主机 IP，为专用的标准账户设置两次密码。向导会安装 OpenSSH Server、设置开机启动，并添加只允许你的主机连接的防火墙规则。保留指纹画面。不想把 RenderLink 放到掌机的话，把 [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd) 复制到掌机（例如用 U 盘），双击后在管理员权限提示中点「是」。它会问同样的问题，执行和选项 **2** 相同的步骤。
 
 **4 · 配对。** 回到主机同意配对，输入掌机 IPv4，逐字核对**完整的 SHA-256 指纹**。在 SSH 提示中输入新设置的 RenderLink 密码，同意复制独立版 FFmpeg。掌机平时照常用原来的账户登录。接着选择要注册的 AI 工具，之后也可以用选项 **3** 再注册。
 
@@ -190,7 +190,7 @@ claude mcp add --scope user renderlink -- uvx --from git+https://github.com/love
 
 两次任务之间，掌机上不会常驻任何 RenderLink 程序。每批视频都是主机通过 SSH 连进来执行的，所以掌机只需要 OpenSSH Server 服务；这个服务开机就会启动，不需要有人登录。
 
-- **SSH 要设为开机自动启动。** 选项 **2** 会帮你设置。如果掌机的 SSH 是手动启动，`renderlink doctor` 会显示 `warning`。要修复的话，在掌机上以管理员身份重新运行选项 **2**，现有账户和防火墙规则都会保留。
+- **SSH 要设为开机自动启动。** 选项 **2** 会帮你设置。如果掌机的 SSH 是手动启动，`renderlink doctor` 会显示 `warning`。要修复的话，在掌机上以管理员身份重新运行选项 **2**，现有账户和防火墙规则都会保留。也可以在掌机上再双击一次 [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd)（见第 3 步）。
 - **休眠。** RenderLink 无法唤醒已经休眠的掌机。在选项 **2** 中对“接通电源时永不休眠”回答 **Y**，或者在转码前使用选项 **4**。电池模式下的设置不会被修改。
 - **两台设备的 IP 要固定。** 配对绑定掌机的 IP，掌机也只接受来自主机 IP 的密钥。请在路由器的 DHCP 设置中保留这两个地址。如果其中一个变了，请参考[操作指南](docs/guide.md#an-existing-ssh-installation)。
 - **转码过程中重启**会中断这个视频。如果掌机已经先编码完成，用 `renderlink fetch JOB_ID` 取回；没有完成就重新运行一次任务。

@@ -50,7 +50,7 @@ Both machines run Windows x64 on a trusted LAN. The main PC needs OpenSSH Client
 
 **2 · Main PC.** Double-click `renderlink.exe`, choose **1** and note your LAN IPv4. Accept PATH integration if you like. Leave the pairing question open.
 
-**3 · Worker.** On the handheld, run `renderlink.exe` as administrator and choose **2**. Enter the PC's IP and set a password for the dedicated standard account twice. Setup installs OpenSSH Server, starts it at boot and adds a firewall rule scoped to your PC. Keep the fingerprint on screen.
+**3 · Worker.** On the handheld, run `renderlink.exe` as administrator and choose **2**. Enter the PC's IP and set a password for the dedicated standard account twice. Setup installs OpenSSH Server, starts it at boot and adds a firewall rule scoped to your PC. Keep the fingerprint on screen. Without copying RenderLink to the handheld: copy [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd) there, for example on a USB stick, double-click it and accept the administrator prompt. It asks the same questions and runs the same steps as option **2**.
 
 **4 · Pair.** Back on the PC, accept pairing, enter the handheld's IPv4 and compare the **entire** SHA-256 fingerprint. Type the new RenderLink password at the SSH prompt and approve copying a standalone FFmpeg. Keep using the handheld under your usual account. Then pick the AI clients to register, or come back to option **3** later.
 
@@ -190,7 +190,7 @@ If retrieval fails after encoding, run `renderlink fetch JOB_ID`. Cleanup follow
 
 Nothing from RenderLink runs on the worker between jobs. The PC connects over SSH for each batch, so the worker only needs the OpenSSH Server service, which starts at boot without anyone signing in.
 
-- **SSH must start at boot.** Option **2** sets this. `renderlink doctor` shows a `warning` when the worker's SSH starts manually. To fix it, re-run option **2** on the worker as administrator. The existing account and firewall rule are kept.
+- **SSH must start at boot.** Option **2** sets this. `renderlink doctor` shows a `warning` when the worker's SSH starts manually. To fix it, re-run option **2** on the worker as administrator. The existing account and firewall rule are kept. Or double-click [`setup/handheld-setup.cmd`](setup/handheld-setup.cmd) on the worker again (see step 3).
 - **Sleep.** RenderLink cannot wake a sleeping worker. Answer **Y** to *never sleep while plugged in* in option **2**, or use option **4** before a batch. Battery settings are left alone.
 - **Keep both IP addresses fixed.** Pairing is tied to the worker's address, and the worker only accepts the key from the PC's address. Reserve both in your router's DHCP settings. If one changes, see [the guide](docs/guide.md#an-existing-ssh-installation).
 - **A restart during a job** stops that encode. If the worker finished encoding first, `renderlink fetch JOB_ID` retrieves the file. Otherwise, run the job again.
