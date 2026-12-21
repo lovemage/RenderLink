@@ -26,6 +26,7 @@ with ZipFile(archive, "w", compression=ZIP_DEFLATED) as z:
         root / "LICENSE",
         *root.glob("README*.md"),
         root / "skills/renderlink/SKILL.md",
+        root / "setup/handheld-setup.cmd",
         *root.glob("docs/*.md"),
         *root.glob("docs/assets/*"),
     ]:
