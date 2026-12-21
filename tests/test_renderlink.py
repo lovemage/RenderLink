@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -328,6 +329,27 @@ class HyperFramesSafety(unittest.TestCase):
             archive = hyperframes.zip_folder(src, Path(tmp) / "p.zip", {hyperframes.MARKER})
             self.assertEqual(zipfile.ZipFile(archive).namelist(), ["node_modules/a.js"])
             self.assertEqual(hyperframes.zip_totals(archive), (1, 1))
+
+
+class CaptureProfile(unittest.TestCase):
+    def test_profile_is_seeded_before_the_browser_starts(self):
+        """Without the record each shot is a failed Windows logon, and ten of them lock the SSH account."""
+        root = Path(__file__).resolve().parents[1]
+        text = (root / "src" / "renderlink" / "capture.ps1").read_text(encoding="utf8")
+        line = next(x for x in text.splitlines() if "'Local State'" in x)
+        record = json.loads(line.split("), '", 1)[1].rsplit("')", 1)[0])["password_manager"]
+        self.assertIs(record["os_password_blank"], False)
+        self.assertGreater(int(record["os_password_last_changed"]), 20_000_000_000_000_000)  # after the year 2200
+        self.assertLess(text.index(line), text.index("$browser = Start-Process"))
+
+
+class KeepAwake(unittest.TestCase):
+    def test_worker_process_waits_on_input_that_ssh_delivers(self):
+        """[Console]::ReadLine() never returns over SSH and left one PowerShell per job on the worker."""
+        from src.renderlink import awake
+
+        self.assertIn("foreach ($line in $input)", awake.HOLD)
+        self.assertNotIn("[Console]::ReadLine", awake.HOLD)
 
 
 class HandheldSetupFile(unittest.TestCase):

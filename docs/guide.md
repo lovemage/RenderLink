@@ -59,6 +59,8 @@ An SSH session alone does not guarantee wakefulness. While transferring, encodin
 
 Manual sleep, loss of power and [Modern Standby](https://learn.microsoft.com/windows-hardware/design/device-experiences/modern-standby-network-connectivity) can interrupt communication. Wake the device before sending work. There is no remote wake feature. After a restart the worker is reachable before anyone signs in, provided `sshd` starts automatically. `renderlink doctor` adds a `warning` to the worker when it does not. If the worker fails detection, auto uses an eligible local encoder. A failure during an active job is reported rather than silently starting a second encode.
 
+If the port answers but every login ends in `Connection reset`, or jobs report `Worker power request failed`, the worker account may be locked. Windows 11 locks an account for 10 minutes after 10 failed logons by default. Up to 0.3.1 every captured shot caused one failed logon, because a new Chrome or Edge profile tests for a blank Windows password. Wait 10 minutes and update RenderLink. `net accounts` on the worker shows the lockout settings.
+
 ## Retry and removal
 
 Completed files survive a failed retrieval. After reconnecting, run `renderlink fetch JOB_ID` from the same installation. This retries the transfer from the beginning. If encoding itself failed, review the worker's `RenderLink\jobs\JOB_ID` folder under its profile and remove only that failed job once it is no longer active. Never publish `.renderlink`, private keys, job records, logs or source footage.

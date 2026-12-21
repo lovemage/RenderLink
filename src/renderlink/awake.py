@@ -9,6 +9,8 @@ from contextlib import contextmanager
 
 from .transport import ssh_environment
 
+# Over SSH, PowerShell itself reads stdin, so [Console]::ReadLine() never returns and the process stays
+# behind on the worker. $input ends on the line sent at exit and when the connection drops.
 HOLD = r"""
 $ErrorActionPreference='Stop'
 Add-Type -Namespace RL -Name Power -MemberDefinition '
@@ -18,7 +20,7 @@ if (![RL.Power]::SetThreadExecutionState(2147483649)) { throw 'Power request den
 try {
     [Console]::WriteLine('awake')
     [Console]::Out.Flush()
-    [void][Console]::ReadLine()
+    foreach ($line in $input) { break }
 } finally { [void][RL.Power]::SetThreadExecutionState(2147483648) }
 """
 

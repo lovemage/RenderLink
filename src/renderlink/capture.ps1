@@ -272,6 +272,10 @@ if (!('RenderLink.Capture' -as [type])) { Add-Type -TypeDefinition $source -Lang
 $cap = New-Object RenderLink.Capture($root, $ff, $out, $crf, $preset)
 $port = $cap.Start()
 $userdir = Join-Path ([IO.Path]::GetTempPath()) ('renderlink-edge-' + [guid]::NewGuid().ToString('N'))
+# A profile without this record makes Chrome and Edge try a blank-password logon at startup. Windows counts
+# each one as a failed logon, so about ten shots lock the account and SSH resets every connection for 10 minutes.
+New-Item -ItemType Directory -Path $userdir | Out-Null
+[IO.File]::WriteAllText((Join-Path $userdir 'Local State'), '{"password_manager":{"os_password_blank":false,"os_password_last_changed":"99999999999999999"}}')
 $ws = [uri]::EscapeDataString("ws://127.0.0.1:$port/renderlink")
 $url = "http://127.0.0.1:$port/index.html?$query&renderlink=$ws"
 if (!$angle) { $angle = 'd3d11' }
